@@ -2,7 +2,19 @@
 import { neon } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
 
-const URL_ = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL || '';
+// Vercel's Neon connection may add a prefix (e.g. STORAGE_DATABASE_URL), so accept any of these names.
+function dbUrl() {
+  const e = process.env;
+  const direct = e.DATABASE_URL || e.POSTGRES_URL || e.NEON_DATABASE_URL;
+  if (direct) return direct;
+  const keys = Object.keys(e).sort();
+  for (const end of ['_DATABASE_URL', '_POSTGRES_URL']) {
+    const k = keys.find(k => k.endsWith(end) && e[k]);
+    if (k) return e[k];
+  }
+  return '';
+}
+const URL_ = dbUrl();
 // ST_TEST_SQL is only for local tests (a stand-in database); Vercel never sets it.
 export const sql = globalThis.ST_TEST_SQL || (URL_ ? neon(URL_) : null);
 
