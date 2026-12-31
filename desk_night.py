@@ -37,7 +37,7 @@ COURTS = {
     'spring': dict(sel='[data-court=spring]', ratio=1.5, bg='#0c1f17', stars=False, top='30,18,22', top_a=.55,
                    hide='#skySpring>img,#skySpring>div',
                    extra='h1{text-shadow:0 1px 3px rgba(30,15,10,.8),0 0 16px rgba(30,15,10,.6)}.tagline{text-shadow:0 1px 3px rgba(30,15,10,.8),0 0 14px rgba(30,15,10,.6)}'
-                         '.sect{text-shadow:0 1px 3px rgba(20,12,8,.85),0 0 14px rgba(20,12,8,.7)}'),
+                         '.sect{filter:drop-shadow(0 1px 1.5px rgba(20,12,8,.95)) drop-shadow(0 0 8px rgba(20,12,8,.8)) drop-shadow(0 0 3px rgba(20,12,8,.9))!important}'),
     # summer keeps its own blue-to-gold page colours, its bubbles and sparkles; no night stars in the daytime
     'summer': dict(sel='[data-court=summer]', ratio=1.5, bg=None, stars=False, top='8,50,100', top_a=.5,
                    extra='h1{text-shadow:0 1px 3px rgba(8,40,90,.75),0 0 14px rgba(8,40,90,.55)}.tagline{text-shadow:0 1px 3px rgba(8,40,90,.75),0 0 14px rgba(8,40,90,.55)}'
