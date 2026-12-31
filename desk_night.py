@@ -32,6 +32,11 @@ NIGHT = ':not([data-court=spring]):not([data-court=summer]):not([data-court=wint
 # bg = page colour the picture fades into; hide = phone-only parts to switch off on a big screen.
 COURTS = {
     'night':  dict(sel=NIGHT, ratio=1.5, bg='#0a1230', hide='#sky,#starfield'),
+    # summer keeps its own blue-to-gold page colours, its bubbles and sparkles; no night stars in the daytime
+    'summer': dict(sel='[data-court=summer]', ratio=1.5, bg=None, stars=False, top='8,50,100', top_a=.5,
+                   extra='h1{text-shadow:0 1px 3px rgba(8,40,90,.75),0 0 14px rgba(8,40,90,.55)}.tagline{text-shadow:0 1px 3px rgba(8,40,90,.75),0 0 14px rgba(8,40,90,.55)}'
+                         '.sect{text-shadow:0 0 6px rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.85)}',
+                   hide='#skySummer>img,#skySummer .sstop,#skySummer .ssfade,#skySummer .sspb,#skySummer .smist'),
     'winter': dict(sel='[data-court=winter]', ratio=1671 / 940, bg='#0b1428',
                    hide='#skyWinter>img,#skyWinter .wtop,#skyWinter .wfade,#skyWinter .wpf'),
 }
@@ -45,15 +50,17 @@ SHARED = ('#stWide .stSky{position:absolute;top:0;left:0;width:100%;height:38%;z
        'body[data-anim=off] #stWide .tw,body[data-anim=off] #stStars .tw{animation:none}'
        '@media (prefers-reduced-motion:reduce){#stWide .tw,#stStars .tw{animation:none}}')
 
-def court_css(c, sel, ratio, bg, hide, pic):
+def court_css(c, sel, ratio, bg, hide, pic, stars=True, top='5,8,25', top_a=.35, extra=''):
     hb = ','.join(f'html body{sel} {x}' for x in hide.split(','))
-    return (f'html{sel}{{background:{bg}!important}}html{sel} body{{background:transparent!important}}'
+    return ((f'html{sel}{{background:{bg}!important}}' if bg else '') + f'html{sel} body{{background:transparent!important}}'
             f'{hb}{{display:none!important}}'
             # the wide picture: full width at the top of the page, scrolls with it, fades into the page colour (ombre)
             f'html body{sel} #stWide{{display:block;position:absolute;top:0;left:0;right:0;height:max({100 / ratio:.2f}vw,560px);z-index:-1;pointer-events:none;'
             f'background:url(/theme/{pic}) center top/cover no-repeat;-webkit-mask-image:{FADE};mask-image:{FADE}}}'
-            f'html body{sel} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,25,.35),rgba(5,8,25,0) 22%)}}'
-            f'html body{sel} #stStars{{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none}}')
+            f'html body{sel} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba({top},{top_a}),rgba({top},0) 22%)}}'
+            + ''.join(f'html body{sel} {r}}}' for r in extra.split('}') if r)
+            + (f'html body{sel} #stStars{{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none}}' if stars
+               else f'html body{sel} #stWide .stSky{{display:none}}'))
 
 import hashlib, pathlib, shutil
 def build_css(root='.'):
