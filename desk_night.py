@@ -14,14 +14,14 @@ def stars_svg(seed=7):
     return ('<div id="stWide" aria-hidden="true"></div>' + f'<div id="stStars" aria-hidden="true"><svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">'
             f'<g fill="#fff">{body}</g></svg></div>')
 NIGHT = ':not([data-court=spring]):not([data-court=summer]):not([data-court=winter])'
-CSS = ('#stStars,#stWide{display:none}'
+CSS_T = ('#stStars,#stWide{display:none}'
        '@media (min-width:820px){'
        f'html{NIGHT}{{background:#0a1230!important}}'
        f'html{NIGHT} body{{background:transparent!important}}'
        f'html body{NIGHT} #sky,html body{NIGHT} #starfield{{display:none!important}}'
        # the wide picture: full width at the top of the page, scrolls with it, fades into the page colour (ombre)
        f'html body{NIGHT} #stWide{{display:block;position:absolute;top:0;left:0;right:0;height:max(66.67vw,560px);z-index:-1;pointer-events:none;'
-       'background:url(/theme/night-wide.jpg) center top/cover no-repeat;'
+       'background:url(/theme/{WIDE}) center top/cover no-repeat;'
        '-webkit-mask-image:linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.55) 75%,transparent 100%);'
        'mask-image:linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.55) 75%,transparent 100%)}}'
        f'html body{NIGHT} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,25,.35),rgba(5,8,25,0) 22%)}}'
@@ -35,3 +35,12 @@ CSS = ('#stStars,#stWide{display:none}'
        'body[data-anim=off] #stStars .tw{animation:none}'
        '@media (prefers-reduced-motion:reduce){#stStars .tw{animation:none}}'
        '}')
+
+import hashlib, pathlib, shutil
+def build_css(root='.'):
+    """Copy the wide picture to a name that includes its fingerprint, so browsers never show an old cached copy."""
+    src = pathlib.Path(root, 'art/night-wide.jpg'); tag = hashlib.md5(src.read_bytes()).hexdigest()[:8]
+    theme = pathlib.Path(root, 'public/theme')
+    for old in theme.glob('night-wide*.jpg'): old.unlink()
+    name = f'night-wide-{tag}.jpg'; shutil.copyfile(src, theme / name)
+    return CSS_T.replace('{WIDE}', name)

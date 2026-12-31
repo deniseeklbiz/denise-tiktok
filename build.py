@@ -1,7 +1,8 @@
 """Builds public/index.html for the website from the Claude artifact's page (../tracker/index.html).
 Run: python3 build.py   (after changing the app, run it again and push)."""
 import re, sys, pathlib
-from desk_night import stars_svg, CSS as NIGHT_CSS
+from desk_night import stars_svg, build_css
+NIGHT_CSS = build_css()
 SRC = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '../tracker/index.html')
 h = SRC.read_text()
 THEMES = {'d33c4d741a1af96cd408582e5beeff39': 'night', 'fe252caa366220aaa0b46182b9cf1852': 'spring',
