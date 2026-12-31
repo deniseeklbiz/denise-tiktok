@@ -11,17 +11,21 @@ def stars_svg(seed=7):
         x, y = r.uniform(20, W - 20), r.uniform(20, H - 20); L = r.uniform(7, 15); h = L * .42; c = L * .07
         g[r.randrange(4)].append(f'<path class="sp" transform="translate({x:.0f} {y:.0f})" d="M0 {-L:.1f}Q{c:.1f} {-c:.1f} {h:.1f} 0Q{c:.1f} {c:.1f} 0 {L:.1f}Q{-c:.1f} {c:.1f} {-h:.1f} 0Q{-c:.1f} {-c:.1f} 0 {-L:.1f}Z"/>')
     body = ''.join(f'<g class="tw tw{k}">{"".join(v)}</g>' for k, v in g.items())
-    return (f'<div id="stStars" aria-hidden="true"><svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">'
+    return ('<div id="stWide" aria-hidden="true"></div>' + f'<div id="stStars" aria-hidden="true"><svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">'
             f'<g fill="#fff">{body}</g></svg></div>')
 NIGHT = ':not([data-court=spring]):not([data-court=summer]):not([data-court=winter])'
-CSS = ('#stStars{display:none}'
+CSS = ('#stStars,#stWide{display:none}'
        '@media (min-width:820px){'
-       f'html{NIGHT}{{background:#05060f url(/theme/night-wide.jpg) center 30%/cover fixed!important}}'
-       f'html{NIGHT}::before{{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;'
-       'background:radial-gradient(ellipse 60% 80% at 50% 45%,rgba(4,5,20,.38),rgba(4,5,20,.12) 70%),linear-gradient(180deg,rgba(4,5,20,.25),rgba(4,5,20,0) 30%,rgba(4,5,20,.35))}'
+       f'html{NIGHT}{{background:#0a1230!important}}'
        f'html{NIGHT} body{{background:transparent!important}}'
        f'html body{NIGHT} #sky,html body{NIGHT} #starfield{{display:none!important}}'
-       f'html body{NIGHT} #stStars{{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}}'
+       # the wide picture: full width at the top of the page, scrolls with it, fades into the page colour (ombre)
+       f'html body{NIGHT} #stWide{{display:block;position:absolute;top:0;left:0;right:0;height:max(66.67vw,560px);z-index:-1;pointer-events:none;'
+       'background:url(/theme/night-wide.jpg) center top/cover no-repeat;'
+       '-webkit-mask-image:linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.55) 75%,transparent 100%);'
+       'mask-image:linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.55) 75%,transparent 100%)}}'
+       f'html body{NIGHT} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,25,.35),rgba(5,8,25,0) 22%)}}'
+       f'html body{NIGHT} #stStars{{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none}}'
        '#stStars svg{width:100%;height:100%;display:block}'
        '#stStars .sp{filter:drop-shadow(0 0 3px rgba(220,225,255,.9))}'
        '#stStars circle{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.8))}'
