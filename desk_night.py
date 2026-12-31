@@ -28,38 +28,41 @@ def stars_svg(seed=7):
     return ('<div id="stWide" aria-hidden="true">' + sky_svg() + '</div>' + f'<div id="stStars" aria-hidden="true"><svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">'
             f'<g fill="#fff">{body}</g></svg></div>')
 NIGHT = ':not([data-court=spring]):not([data-court=summer]):not([data-court=winter])'
-CSS_T = ('#stStars,#stWide{display:none}'
-       '@media (min-width:820px){'
-       f'html{NIGHT}{{background:#0a1230!important}}'
-       f'html{NIGHT} body{{background:transparent!important}}'
-       f'html body{NIGHT} #sky,html body{NIGHT} #starfield{{display:none!important}}'
-       # the wide picture: full width at the top of the page, scrolls with it, fades into the page colour (ombre)
-       f'html body{NIGHT} #stWide{{display:block;position:absolute;top:0;left:0;right:0;height:max(66.67vw,560px);z-index:-1;pointer-events:none;'
-       'background:url(/theme/{WIDE}) center top/cover no-repeat;'
-       '-webkit-mask-image:linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.55) 75%,transparent 100%);'
-       'mask-image:linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.55) 75%,transparent 100%)}}'
-       f'html body{NIGHT} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,25,.35),rgba(5,8,25,0) 22%)}}'
-       f'html body{NIGHT} #stStars{{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none}}'
+# Courts that have a wide (Mac) picture. sel = how the page marks that court; ratio = picture width/height;
+# bg = page colour the picture fades into; hide = phone-only parts to switch off on a big screen.
+COURTS = {
+    'night':  dict(sel=NIGHT, ratio=1.5, bg='#0a1230', hide='#sky,#starfield'),
+    'winter': dict(sel='[data-court=winter]', ratio=1671 / 940, bg='#0b1428',
+                   hide='#skyWinter>img,#skyWinter .wtop,#skyWinter .wfade,#skyWinter .wpf'),
+}
+FADE = 'linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.55) 75%,transparent 100%)'
+SHARED = ('#stWide .stSky{position:absolute;top:0;left:0;width:100%;height:38%;z-index:1;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}'
        '#stStars svg{width:100%;height:100%;display:block}'
-       '#stWide .stSky{position:absolute;top:0;left:0;width:100%;height:38%;z-index:1;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}'
-       '#stWide .sp{filter:drop-shadow(0 0 3px rgba(220,225,255,.9))}#stWide circle{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.8))}'
-       '#stWide .tw{animation:sttw 4s ease-in-out infinite}#stWide .tw1{animation-duration:5.5s;animation-delay:-1s}'
-       '#stWide .tw2{animation-duration:3.6s;animation-delay:-2.2s}#stWide .tw3{animation-duration:6.4s;animation-delay:-3s}'
-       'body[data-anim=off] #stWide .tw{animation:none}@media (prefers-reduced-motion:reduce){#stWide .tw{animation:none}}'
-       '#stStars .sp{filter:drop-shadow(0 0 3px rgba(220,225,255,.9))}'
-       '#stStars circle{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.8))}'
-       '#stStars .tw{animation:sttw 4s ease-in-out infinite}#stStars .tw1{animation-duration:5.5s;animation-delay:-1s}'
-       '#stStars .tw2{animation-duration:3.6s;animation-delay:-2.2s}#stStars .tw3{animation-duration:6.4s;animation-delay:-3s}'
+       '#stWide .sp,#stStars .sp{filter:drop-shadow(0 0 3px rgba(220,225,255,.9))}#stWide circle,#stStars circle{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.8))}'
+       '#stWide .tw,#stStars .tw{animation:sttw 4s ease-in-out infinite}#stWide .tw1,#stStars .tw1{animation-duration:5.5s;animation-delay:-1s}'
+       '#stWide .tw2,#stStars .tw2{animation-duration:3.6s;animation-delay:-2.2s}#stWide .tw3,#stStars .tw3{animation-duration:6.4s;animation-delay:-3s}'
        '@keyframes sttw{0%,100%{opacity:1}50%{opacity:.35}}'
-       'body[data-anim=off] #stStars .tw{animation:none}'
-       '@media (prefers-reduced-motion:reduce){#stStars .tw{animation:none}}'
-       '}')
+       'body[data-anim=off] #stWide .tw,body[data-anim=off] #stStars .tw{animation:none}'
+       '@media (prefers-reduced-motion:reduce){#stWide .tw,#stStars .tw{animation:none}}')
+
+def court_css(c, sel, ratio, bg, hide, pic):
+    hb = ','.join(f'html body{sel} {x}' for x in hide.split(','))
+    return (f'html{sel}{{background:{bg}!important}}html{sel} body{{background:transparent!important}}'
+            f'{hb}{{display:none!important}}'
+            # the wide picture: full width at the top of the page, scrolls with it, fades into the page colour (ombre)
+            f'html body{sel} #stWide{{display:block;position:absolute;top:0;left:0;right:0;height:max({100 / ratio:.2f}vw,560px);z-index:-1;pointer-events:none;'
+            f'background:url(/theme/{pic}) center top/cover no-repeat;-webkit-mask-image:{FADE};mask-image:{FADE}}}'
+            f'html body{sel} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,25,.35),rgba(5,8,25,0) 22%)}}'
+            f'html body{sel} #stStars{{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none}}')
 
 import hashlib, pathlib, shutil
 def build_css(root='.'):
-    """Copy the wide picture to a name that includes its fingerprint, so browsers never show an old cached copy."""
-    src = pathlib.Path(root, 'art/night-wide.jpg'); tag = hashlib.md5(src.read_bytes()).hexdigest()[:8]
+    """Copy each wide picture to a name that includes its fingerprint, so browsers never show an old cached copy."""
     theme = pathlib.Path(root, 'public/theme')
-    for old in theme.glob('night-wide*.jpg'): old.unlink()
-    name = f'night-wide-{tag}.jpg'; shutil.copyfile(src, theme / name)
-    return CSS_T.replace('{WIDE}', name)
+    for old in theme.glob('*-wide*.jpg'): old.unlink()
+    out = '#stStars,#stWide{display:none}@media (min-width:820px){' + SHARED
+    for c, o in COURTS.items():
+        src = pathlib.Path(root, f'art/{c}-wide.jpg'); tag = hashlib.md5(src.read_bytes()).hexdigest()[:8]
+        name = f'{c}-wide-{tag}.jpg'; shutil.copyfile(src, theme / name)
+        out += court_css(c, pic=name, **o)
+    return out + '}'
