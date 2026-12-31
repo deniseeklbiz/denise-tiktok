@@ -31,7 +31,13 @@ NIGHT = ':not([data-court=spring]):not([data-court=summer]):not([data-court=wint
 # Courts that have a wide (Mac) picture. sel = how the page marks that court; ratio = picture width/height;
 # bg = page colour the picture fades into; hide = phone-only parts to switch off on a big screen.
 COURTS = {
-    'night':  dict(sel=NIGHT, ratio=1.5, bg='#0a1230', hide='#sky,#starfield'),
+    # night: the picture starts a little lower so its moon and three stars sit below the week bar
+    'night':  dict(sel=NIGHT, ratio=1.5, bg='#0a1230', hide='#sky,#starfield', shift=150, sky='17,22,46'),
+    # spring keeps its roses, petals and vines around the cards (phone size); the sunbeams belong to the phone picture
+    'spring': dict(sel='[data-court=spring]', ratio=1.5, bg='#0c1f17', stars=False, top='30,18,22', top_a=.55,
+                   hide='#skySpring>img,#skySpring>div',
+                   extra='h1{text-shadow:0 1px 3px rgba(30,15,10,.8),0 0 16px rgba(30,15,10,.6)}.tagline{text-shadow:0 1px 3px rgba(30,15,10,.8),0 0 14px rgba(30,15,10,.6)}'
+                         '.sect{text-shadow:0 1px 3px rgba(20,12,8,.85),0 0 14px rgba(20,12,8,.7)}'),
     # summer keeps its own blue-to-gold page colours, its bubbles and sparkles; no night stars in the daytime
     'summer': dict(sel='[data-court=summer]', ratio=1.5, bg=None, stars=False, top='8,50,100', top_a=.5,
                    extra='h1{text-shadow:0 1px 3px rgba(8,40,90,.75),0 0 14px rgba(8,40,90,.55)}.tagline{text-shadow:0 1px 3px rgba(8,40,90,.75),0 0 14px rgba(8,40,90,.55)}'
@@ -50,13 +56,16 @@ SHARED = ('#stWide .stSky{position:absolute;top:0;left:0;width:100%;height:38%;z
        'body[data-anim=off] #stWide .tw,body[data-anim=off] #stStars .tw{animation:none}'
        '@media (prefers-reduced-motion:reduce){#stWide .tw,#stStars .tw{animation:none}}')
 
-def court_css(c, sel, ratio, bg, hide, pic, stars=True, top='5,8,25', top_a=.35, extra=''):
+def court_css(c, sel, ratio, bg, hide, pic, stars=True, top='5,8,25', top_a=.35, extra='', shift=0, sky=None):
     hb = ','.join(f'html body{sel} {x}' for x in hide.split(','))
     return ((f'html{sel}{{background:{bg}!important}}' if bg else '') + f'html{sel} body{{background:transparent!important}}'
             f'{hb}{{display:none!important}}'
             # the wide picture: full width at the top of the page, scrolls with it, fades into the page colour (ombre)
-            f'html body{sel} #stWide{{display:block;position:absolute;top:0;left:0;right:0;height:max({100 / ratio:.2f}vw,560px);z-index:-1;pointer-events:none;'
-            f'background:url(/theme/{pic}) center top/cover no-repeat;-webkit-mask-image:{FADE};mask-image:{FADE}}}'
+            f'html body{sel} #stWide{{display:block;position:absolute;top:0;left:0;right:0;height:calc(max({100 / ratio:.2f}vw,560px) + {shift}px);z-index:-1;pointer-events:none;'
+            + (f'background:linear-gradient(180deg,rgb({sky}) {shift - 10}px,rgba({sky},0) {shift + 70}px) 0 0/100% 100% no-repeat,'
+               f'url(/theme/{pic}) center {shift}px/max(100%,{560 * ratio:.0f}px) auto no-repeat,rgb({sky});' if shift else
+               f'background:url(/theme/{pic}) center top/cover no-repeat;')
+            + f'-webkit-mask-image:{FADE};mask-image:{FADE}}}'
             f'html body{sel} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba({top},{top_a}),rgba({top},0) 22%)}}'
             + ''.join(f'html body{sel} {r}}}' for r in extra.split('}') if r)
             + (f'html body{sel} #stStars{{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none}}' if stars
@@ -69,7 +78,9 @@ def build_css(root='.'):
     for old in theme.glob('*-wide*.jpg'): old.unlink()
     out = '#stStars,#stWide{display:none}@media (min-width:820px){' + SHARED
     for c, o in COURTS.items():
-        src = pathlib.Path(root, f'art/{c}-wide.jpg'); tag = hashlib.md5(src.read_bytes()).hexdigest()[:8]
+        src = pathlib.Path(root, f'art/{c}-wide.jpg')
+        if not src.exists(): continue          # no wide picture yet: that court keeps its phone look on a big screen
+        tag = hashlib.md5(src.read_bytes()).hexdigest()[:8]
         name = f'{c}-wide-{tag}.jpg'; shutil.copyfile(src, theme / name)
         out += court_css(c, pic=name, **o)
     return out + '}'
