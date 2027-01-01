@@ -11,8 +11,8 @@ CSS = f'''
 @media (min-width:{W}px){{
  html body{{padding-left:{SIDE}px}}
  #stSide{{display:flex;flex-direction:column;gap:3px;position:fixed;left:0;top:0;bottom:0;width:{SIDE}px;z-index:20;padding:22px 14px;
-   background:color-mix(in srgb,var(--bg) 88%,#000 12%);border-right:1px solid var(--line);overflow-y:auto}}
- html body[data-court=spring] #stSide{{background:rgba(20,14,9,.94)}}
+   background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);border-right:1px solid var(--line);overflow-y:auto}}
+ html body[data-court=spring] #stSide{{background:rgba(20,14,9,.6)}}
  #stSide .logo{{display:flex;align-items:center;gap:10px;padding:2px 10px 18px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:23px;color:var(--ink)}}
  #stSide .logo svg{{width:24px;height:24px;color:var(--co)}}
  #stSide button{{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:12px;
@@ -29,13 +29,7 @@ CSS = f'''
  .menubtn,#menuBtn{{display:none!important}}
  .nvtop .back{{display:none}}
 
- /* banner: the court picture across the top of the page, beside the menu */
- html body[data-court] #stWide,html body #stWide{{left:{SIDE}px!important;height:{BANNER}px!important;border-radius:0 0 26px 26px;
-   -webkit-mask-image:none!important;mask-image:none!important;overflow:hidden}}
- html body #stWide::after{{background:linear-gradient(90deg,rgba(6,8,24,.72),rgba(6,8,24,.18) 55%,rgba(6,8,24,0)),
-   linear-gradient(0deg,rgba(6,8,24,.45),rgba(6,8,24,0) 45%)!important}}
- html body #stWide .stSky{{height:60%}}
-
+ /* the court picture keeps its full-width look and its ombre fade; it also flows softly behind the side menu */
  /* home page: two columns under the banner, everything else full width */
  #home.wrap{{max-width:1240px;padding:0 36px 60px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:18px;align-items:start}}
  #home>header{{display:contents}}

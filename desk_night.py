@@ -87,10 +87,12 @@ def court_css(c, sel, ratio, bg, hide, pic, stars=True, top='5,8,25', top_a=.35,
                f'url(/theme/{pic}) center {shift}px/max(100%,{560 * ratio:.0f}px) auto no-repeat,rgb({sky});' if shift else
                f'background:url(/theme/{pic}) center top/cover no-repeat;')
             + f'-webkit-mask-image:{FADE};mask-image:{FADE}}}'
-            f'html body{sel} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba({top},{top_a}),rgba({top},0) 22%)}}'
+            # website layout (wider screens): the greeting sits on the left and the week bar on the right, so the
+            # picture doesn't need pushing down any more
+            + (f'@media (min-width:1000px){{html body{sel} #stWide{{height:max({100 / ratio:.2f}vw,560px);background:url(/theme/{pic}) center top/cover no-repeat}}}}' if shift else '')
+            + f'html body{sel} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba({top},{top_a}),rgba({top},0) 22%)}}'
             + ''.join(f'html body{sel} {r}}}' for r in extra.split('}') if r) + raw
-            # website layout (wider screens): the picture becomes a banner, so just fill it
-            + f'@media (min-width:1000px){{html body{sel} #stWide{{background:url(/theme/{pic}) center {banner}/cover no-repeat!important}}}}'
+
             + (f'html body{sel} #stStars{{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none}}' if stars
                else f'html body{sel} #stWide .stSky{{display:none}}'))
 
