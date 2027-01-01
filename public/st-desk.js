@@ -10,6 +10,7 @@
     trash: '<path d="M5 7h14 M9 7V4h6v3 M7 7l1 13h8l1-13"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+    wand: '<path d="M4 20L15 9 M13 4v3 M17.5 5.5l-2 2 M20 10h-3 M11 6.5l-2-2"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     spark: '<path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z" fill="currentColor" stroke="none"/>'
   };
@@ -17,7 +18,7 @@
   // [page, label, icon]; 'samples' is the samples part of the home page
   const MAIN = [['home', 'Dashboard', 'home'], ['samples', 'Samples', 'box'], ['req', 'Sample requests', 'inbox'],
                 ['pri', 'High priority', 'star'], ['vid', 'My videos', 'vid'], ['trash', 'Trash', 'trash']];
-  const VIEWS = { home: 'home', reqView: 'req', vidView: 'vid', priView: 'pri', trashView: 'trash', setView: 'set', scrView: 'scr', nextView: 'home', errView: 'home' };
+  const VIEWS = { home: 'home', reqView: 'req', vidView: 'vid', priView: 'pri', trashView: 'trash', setView: 'set', scrView: 'scr', aiView: 'ai', nextView: 'home', errView: 'home' };
 
   function go(p) {
     const menu = document.getElementById('menu'); if (!menu) return;
@@ -44,7 +45,7 @@
     side = document.createElement('nav'); side.id = 'stSide'; side.setAttribute('aria-label', 'Pages');
     side.innerHTML = `<div class="logo">${svg('spark')}Sample tracker</div>`
       + MAIN.map(([p, t, k]) => `<button data-p="${p}">${svg(k)}${t}</button>`).join('')
-      + `<div class="h">TOOLS</div><button data-p="scr">${svg('pen')}Scripts</button>`
+      + `<div class="h">TOOLS</div><button data-p="scr">${svg('pen')}Scripts</button><button data-p="ai">${svg('wand')}AI scripts</button>`
       + `<button disabled>${svg('chart')}Stats<span class="soon">SOON</span></button>`
       + `<div class="grow"></div><button data-p="set">${svg('gear')}Settings</button>`;
     side.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { side.dataset.last = ''; go(b.dataset.p); } });

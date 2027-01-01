@@ -66,6 +66,25 @@ h2{font-size:18px;line-height:1.2;margin:0 0 10px;font-weight:800}
 <style id="safe-area">/* draw the page under the phone's top bar so the theme fills it (no white strip) */body{padding-top:env(safe-area-inset-top,0px)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9;pointer-events:none;opacity:0;transition:opacity .2s}body.scr::before{opacity:1}.tabs{top:env(safe-area-inset-top,0px)}.sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}.vw{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}</style>
 <script>addEventListener('scroll',()=>{const b=document.body;if(b)b.classList.toggle('scr',scrollY>8)},{passive:true})</script>
 <style id="scripts-style">
+#aiW{max-width:760px;margin:0 auto;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+#aiL{max-width:760px;margin:0 auto}
+.aigo{margin:6px 0 14px}
+.ailes{padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin:0 0 6px}
+.ailes summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;min-height:30px}.ailes summary::-webkit-details-marker{display:none}
+.ailes[open] summary{margin-bottom:8px}
+.airule{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.airule span{flex:1;font-size:14.5px;line-height:1.35}
+.airadd{display:flex;gap:8px;margin-top:8px}.airadd input{flex:1;min-width:0}
+.aifb{border-top:1px solid var(--line);padding-top:8px}.aifb p{margin:4px 0}
+.aitalk .chips .chip{min-height:36px}
+.sseg{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--card);border:1px solid var(--line);margin:0 0 12px}
+.sseg button{all:unset;box-sizing:border-box;flex:1;text-align:center;padding:10px 6px;border-radius:99px;font-weight:800;font-size:14px;color:var(--mut);cursor:pointer}
+.sseg button.on{background:var(--coS);color:var(--co);box-shadow:0 0 0 1px var(--co)}.sseg button:disabled{opacity:.45;cursor:default}
+.scard .row{flex-wrap:wrap;align-items:center}.scard .row .grow{flex:1}
+.cbtn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:800;font-size:13.5px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.cbtn.pri{background:var(--coS);color:var(--co);border-color:var(--co)}.cbtn:disabled{opacity:.45;cursor:default}
+.cbtn.vir.on{color:#ffb38a;border-color:#ff9a6a;background:rgba(255,120,80,.14)}.scard .row{gap:8px;margin-top:2px}
+.sst.f{background:rgba(120,200,255,.16);color:#9fd6ff}
+
 /* writing page: one centred column, nothing else on screen */
 #scrW{max-width:760px;margin:0 auto;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 .swtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;position:sticky;top:0;z-index:5;padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent)}
@@ -374,12 +393,16 @@ html body[data-court=winter] .toast{background:#13213d;border:1px solid rgba(190
  #list .card h3,#reqList .card h3,#trashList .card h3{font-size:15px!important;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
  /* the other pages get more room too */
- #nextView.wrap,#reqView.wrap,#errView.wrap,#vidView.wrap,#trashView.wrap,#setView.wrap,#priView.wrap,#scrView.wrap{max-width:1100px;padding:210px 36px 60px}
+ #nextView.wrap,#reqView.wrap,#errView.wrap,#vidView.wrap,#trashView.wrap,#setView.wrap,#priView.wrap,#scrView.wrap,#aiView.wrap{max-width:1100px;padding:210px 36px 60px}
  .nv h1{font-size:44px;text-shadow:0 2px 12px rgba(0,0,0,.45)}
  #setView.wrap{max-width:820px}
  /* Scripts: a centred list of samples, then a page of its own for writing */
  #scrView.wrap{max-width:980px}
- #scrView #scrL .nvtop{display:none}
+ #scrView #scrL .nvtop,#aiView #aiL .nvtop{display:none}
+ #aiView.wrap{max-width:860px}
+ #aiView.writing.wrap{padding-top:60px}
+ #aiW .swtop{background:none;position:static}
+ #aiW .shead b,#aiW .shead .sm,#aiL>p.sm{text-shadow:0 1px 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}
  #scrView #scrList{grid-template-columns:repeat(2,minmax(0,1fr))}
  #scrView.writing.wrap{padding-top:60px}
  #scrW .swtop{background:none;position:static}
@@ -703,8 +726,22 @@ h3{margin:0;font-size:18px;line-height:1.25;font-weight:800;overflow-wrap:anywhe
     </div>
   </div>
 </div>
+<div class="wrap" id="aiView" hidden>
+  <div class="nv">
+    <div id="aiL">
+      <div class="nvtop"><button class="back" id="aiBack">‹ Back</button><button class="ghost menubtn" data-menu aria-label="Menu" aria-controls="menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+      <h1>AI scripts</h1>
+      <p class="sm mut">Pick a script you like and it writes a new version. Tell it what you liked and didn’t — it keeps those notes and gets better every time.</p>
+      <div id="aiList"></div>
+    </div>
+    <div id="aiW" hidden>
+      <div class="swtop"><button class="back" id="aiX">‹ All AI scripts</button><span class="sm mut ssaved" id="aiSaved" role="status"></span></div>
+      <div id="aiEd"></div>
+    </div>
+  </div>
+</div>
 <div class="ov" id="scrOv" hidden></div>
-<div class="tp" id="tp" hidden><div class="tps"><div class="tpt"></div></div><div class="tpbar"><button type="button" data-tp="x" class="ghost">✕ Close</button><label class="tpl">Speed<input type="range" data-tp="sp" min="10" max="140" step="5"></label><button type="button" data-tp="play" class="pri">▶ Start</button></div></div>
+<div class="tp" id="tp" hidden><div class="tps"><div class="tpt"></div></div><div class="tpbar"><button type="button" data-tp="x" class="ghost">✕ Close</button><label class="tpl">Speed<input type="range" data-tp="sp" min="10" max="140" step="5"></label><button type="button" data-tp="filmed" class="ghost" hidden>🎬 Filmed</button><button type="button" data-tp="play" class="pri">▶ Start</button></div></div>
 <div class="wrap" id="setView" hidden>
   <div class="nv">
     <div class="nvtop"><button class="back" id="setBack">‹ Back</button><span class="sm mut" id="setSaved" role="status"></span><button class="ghost menubtn" data-menu aria-label="Menu" aria-controls="menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
@@ -1157,7 +1194,7 @@ function render(){
   <div class="meter" aria-hidden="true"><i class="mb" style="width:${pc(c.bookedNow)}"></i><i class="mpd" style="width:${pc(c.bookedPend)}"></i><i class="mw" style="width:${pc(c.wx)}"></i></div>
   <div class="capleg"><span><i class="k1"></i>${c.nowOwed} to post</span>${c.pend?`<span><i class="k2"></i>${c.pendOwed} pending</span>`:''}<span><i class="k3"></i>${c.total} slots</span></div>
   <button type="button" class="capmore" id="capMore">Learn more ›</button>`;
-  renderNext(n);renderReq();renderErr();renderVid();renderTrash();renderScr();
+  renderNext(n);renderReq();renderErr();renderVid();renderTrash();renderScr();renderAi();
   const by=k=>all.filter(p=>sec(p)===k);
   const lists={way:by('way').sort((a,b)=>(b.sortMe?1:0)-(a.sortMe?1:0)||byRecent(a,b)),todo:by('todo').sort((a,b)=>left(a)-left(b)||byRecent(a,b)),
     posted:by('posted').sort(byRecent),push:by('push').sort(byRecent)};
@@ -1434,7 +1471,7 @@ let homeY=0,page='home';
 function showPage(v){
   if(page==='home'&&v!=='home')homeY=window.scrollY;
   scrNav(v);
-  page=v;$('#home').hidden=v!=='home';$('#nextView').hidden=v!=='next';$('#reqView').hidden=v!=='req';$('#errView').hidden=v!=='err';$('#vidView').hidden=v!=='vid';$('#priView').hidden=v!=='pri';$('#setView').hidden=v!=='set';if(v==='set'){renderSet();bkLoad()}$('#trashView').hidden=v!=='trash';$('#scrView').hidden=v!=='scr';if(v==='scr')renderScr();$('.fabs').hidden=v!=='home';const sk=$('#sky');if(sk)sk.hidden=v!=='home';const sp=$('#skySpring');if(sp)sp.hidden=v!=='home';const su=$('#skySummer');if(su)su.hidden=v!=='home';const wi=$('#skyWinter');if(wi)wi.hidden=v!=='home';
+  page=v;$('#home').hidden=v!=='home';$('#nextView').hidden=v!=='next';$('#reqView').hidden=v!=='req';$('#errView').hidden=v!=='err';$('#vidView').hidden=v!=='vid';$('#priView').hidden=v!=='pri';$('#setView').hidden=v!=='set';if(v==='set'){renderSet();bkLoad()}$('#trashView').hidden=v!=='trash';$('#scrView').hidden=v!=='scr';if(v==='scr')renderScr();$('#aiView').hidden=v!=='ai';if(v==='ai')renderAi();$('.fabs').hidden=v!=='home';const sk=$('#sky');if(sk)sk.hidden=v!=='home';const sp=$('#skySpring');if(sp)sp.hidden=v!=='home';const su=$('#skySummer');if(su)su.hidden=v!=='home';const wi=$('#skyWinter');if(wi)wi.hidden=v!=='home';
   window.scrollTo({top:v==='home'?homeY:0,behavior:'instant'});
 }
 const showNext=on=>showPage(on?'next':'home');
@@ -1865,7 +1902,7 @@ $('#imp').addEventListener('click',async e=>{if(e.target.id==='impOk'){IMP=null;
   else{const ex=P.get(f.exId);const ch=ex&&await mergeInto(ex,f.it);if(ch)IMP.updated++;else IMP.dup++;if(ex)IMP.res.push({id:ex.id,k:ch?'updated':'already'})}
   drawImp()});
 $('#addBtn').addEventListener('click',()=>openSheet('add'));
-const NAV=[['home','Home','Today’s posts and your samples'],['pri','High priority','Products to make more videos on'],['vid','My videos','Every product you’ve posted'],['scr','Scripts','Hooks and what to say for each sample'],['trash','Trash','Restore or delete for good']];
+const NAV=[['home','Home','Today’s posts and your samples'],['pri','High priority','Products to make more videos on'],['vid','My videos','Every product you’ve posted'],['scr','Scripts','Write your own scripts for each sample'],['ai','AI scripts','Rewrites that learn from your notes'],['trash','Trash','Restore or delete for good']];
 function openNav(){
   const m=$('#menu'),cur=page==='next'||page==='req'?'home':page;
   $('#menuList').innerHTML=NAV.map(([k,t,s])=>`<button class="mitem${cur===k?' on':''}" data-nav="${k}"><b>${t}</b><span>${s}</span></button>`).join('')
@@ -1943,12 +1980,14 @@ const timer=setTimeout(fallback,10000);
 /* p.scripts = [{id, hook, body, end, done, viral, at, up, from}]   S.hooks = [{t, at}] saved hooks
    (older single scripts were kept in p.scr; they show up as that sample's first script)
    The draft writer is switched off for now — Jet will teach it how he writes first (see scripts_v1_ai.js). */
-let scrPid=null, scrSid=null, scrPend=false, scrFrom='list', scrOpening=false, scrTab='samples', scrF='all', scrQ='', scrDirty=false, tpRaf=0, scrT=0, scrT2=0, scrPick=null;
+let scrFF='all', scrPid=null, scrSid=null, scrPend=false, scrFrom='list', scrOpening=false, scrTab='samples', scrF='all', scrQ='', scrDirty=false, tpRaf=0, scrT=0, scrT2=0, scrPick=null;
 const scrs=p=>{if(!p)return [];if(Array.isArray(p.scripts))return p.scripts;const o=p.scr;return o&&(o.hook||o.body||o.end)?[{id:'s0',hook:o.hook||'',body:o.body||'',end:o.end||'',done:o.st==='film',viral:o.rate==='hit',at:o.up||Date.now(),up:o.up||Date.now()}]:[]};
 const scrOf=p=>scrs(p)[0]||null;
+const isFilmed=s=>!!(s&&(s.filmed||s.viral));
+const isToFilm=s=>!!(s&&s.done&&!isFilmed(s)&&scrHas(s));
 const scrTxt=s=>[s.hook,s.body,s.end].filter(Boolean).join('\n\n');
 const scrHas=s=>!!(s&&(st0(s.hook)||st0(s.body)||st0(s.end)));
-const scrStatus=s=>s.viral?['Viral 🔥','v']:s.done?['Done','p']:['Draft','d'];
+const scrStatus=s=>s.viral?['Viral 🔥','v']:isFilmed(s)?['Filmed','p']:s.done?['To film','f']:['Draft','d'];
 function writeScrs(pid,list,now){const p=P.get(pid);if(!p)return;const q={...p,scripts:list};delete q.scr;P.set(pid,q);clearTimeout(scrT);
   const go=()=>{put(P.get(pid),true);scrDirty=false};if(now)go();else{scrDirty=true;scrT=setTimeout(go,800)}}
 function patchScr(pid,sid,patch,now){const p=P.get(pid);if(!p)return;writeScrs(pid,scrs(p).map(s=>s.id===sid?{...s,...patch,up:Date.now()}:s),now)}
@@ -1964,16 +2003,18 @@ const focusHook=()=>setTimeout(()=>{const t=$('#scrEd [data-sk=hook]');if(t&&!t.
 const grow=t=>{if(!t)return;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
 
 /* ---------- teleprompter ---------- */
-function teleprompt(s){
+function teleprompt(s,pid){pid=pid||scrPid;
   if(!scrHas(s))return;const o=$('#tp');
   o.querySelector('.tpt').innerHTML=[s.hook&&`<p class="tph">${esc(s.hook)}</p>`,...(s.body||'').split('\n').filter(Boolean).map(l=>`<p>${esc(l)}</p>`),s.end&&`<p class="tpe">${esc(s.end)}</p>`].filter(Boolean).join('');
   o.hidden=false;const box=o.querySelector('.tps');box.scrollTop=0;let on=false,last=0,sp=+(S.tpSpeed||40);
   const spd=o.querySelector('[data-tp=sp]');spd.value=sp;
+  const fb=o.querySelector('[data-tp=filmed]');if(fb){fb.hidden=!pid||!s.id||isFilmed(s);fb.textContent='🎬 Filmed'}
   const step=t=>{if(on){if(last)box.scrollTop+=sp*(t-last)/1000;last=t}else last=0;tpRaf=requestAnimationFrame(step)};
   cancelAnimationFrame(tpRaf);tpRaf=requestAnimationFrame(step);
   const play=o.querySelector('[data-tp=play]');const set=v=>{on=v;play.textContent=on?'❚❚ Pause':'▶ Start'};set(false);
   o.onclick=e=>{const b=e.target.closest('[data-tp]');if(!b){if(e.target.closest('.tps'))set(!on);return}
-    if(b.dataset.tp==='play')set(!on);else if(b.dataset.tp==='x'){cancelAnimationFrame(tpRaf);o.hidden=true}};
+    if(b.dataset.tp==='play')set(!on);else if(b.dataset.tp==='x'){cancelAnimationFrame(tpRaf);o.hidden=true}
+    else if(b.dataset.tp==='filmed'&&pid&&s.id){patchScr(pid,s.id,{done:true,filmed:true,filmedAt:Date.now()},true);cancelAnimationFrame(tpRaf);o.hidden=true;toast('Filmed 🎬 · moved to Filmed');renderScr()}};
   spd.oninput=()=>{sp=+spd.value;S.tpSpeed=sp;clearTimeout(scrT2);scrT2=setTimeout(()=>putS(),800)};
 }
 function saveHook(t){t=st0(t);if(!t)return;if((S.hooks||[]).some(h=>h.t===t)){toast('Already in Saved hooks');return}S.hooks=[{t,at:today()},...(S.hooks||[])].slice(0,80);putS();toast('Hook saved · find it under Saved hooks')}
@@ -1982,7 +2023,18 @@ function saveHook(t){t=st0(t);if(!t)return;if((S.hooks||[]).some(h=>h.t===t)){to
 const STAR='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.7 6.6 19.7l1.2-6L3.3 9.5l6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const scrThumb=p=>th(p,'sth');
 const lastUp=p=>scrs(p).reduce((m,s)=>Math.max(m,s.up||0),0);
-const viralAll=()=>{const out=[];for(const p of live())for(const s of scrs(p))if(s.viral)out.push([p,s]);return out.sort((a,b)=>b[1].up-a[1].up)};
+const allScr=f=>{const out=[];for(const p of live())for(const s of scrs(p))if(f(s))out.push([p,s]);return out};
+const viralAll=()=>allScr(s=>s.viral).sort((a,b)=>b[1].up-a[1].up);
+/* to film: the one due soonest first */
+const toFilmAll=()=>allScr(isToFilm).sort((a,b)=>{const d=x=>sec(x)==='todo'?left(x):999;return d(a[0])-d(b[0])||a[1].up-b[1].up});
+const filmedAll=()=>allScr(isFilmed).sort((a,b)=>(b[1].viral-a[1].viral)||(b[1].filmedAt||b[1].up)-(a[1].filmedAt||a[1].up));
+const scrFirst=s=>esc(s.hook||(s.body||'').split('\n')[0]||'(no hook)');
+function scrCard(p,s,kind){
+  const info=kind==='film'&&sec(p)==='todo'?` · ${pl(Math.max(0,left(p)),'day')} left to post`:'';
+  const btns=kind==='film'
+    ?`<button type="button" class="cbtn pri" data-s="tpgo" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">▶ Read it</button><button type="button" class="cbtn" data-s="open" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">Open</button><span class="grow"></span><button type="button" class="cbtn" data-s="filmgo" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">🎬 Filmed</button>`
+    :`<button type="button" class="cbtn" data-s="open" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">Open</button><button type="button" class="cbtn" data-s="reuse" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">Rewrite it</button><span class="grow"></span><button type="button" class="cbtn vir ${s.viral?'on':''}" data-s="virgo" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">${s.viral?'Viral 🔥':'🔥 Viral?'}</button>`;
+  return `<div class="scard vir">${scrThumb(p)}<div class="vi"><span class="sm mut">${esc(p.name)}${info}</span><p><b>${scrFirst(s)}</b></p><div class="row">${btns}</div></div></div>`}
 function samplesFor(q,f){
   q=norm(q);const rank=p=>{const s=sec(p);return s==='todo'?0:s==='push'?1:p.status==='way'?2:s==='posted'?3:4};
   return live().filter(p=>!['declined','expired'].includes(p.status))
@@ -1994,14 +2046,18 @@ function sampleRow(p,on,mode){const L=scrs(p),v=L.some(s=>s.viral),n=L.length;
   const info=sec(p)==='todo'?`${pl(Math.max(0,left(p)),'day')} left`:p.status==='way'?'On the way':p.status==='pending'?'Waiting approval':sec(p)==='posted'?'Posted':sec(p)==='push'?'High priority':'';
   return `<button type="button" class="srow${on?' on':''}" data-s="${mode||'pick'}" data-pid="${esc(p.id)}">${scrThumb(p)}<span class="si"><b>${esc(p.name)}</b><span class="sm mut">${[p.variant,info].filter(Boolean).map(esc).join(' · ')}</span></span><span class="scnt${n?' has':''}">${n?pl(n,'script'):'+ Script'}${v?' 🔥':''}</span></button>`}
 function scrLeft(){
-  if(scrTab==='viral'){const L=viralAll();
-    return L.length?L.map(([p,s])=>`<div class="scard vir">${scrThumb(p)}<div class="vi"><span class="sm mut">${esc(p.name)}</span><p><b>${esc(s.hook||(s.body||'').split('\n')[0]||'(no hook)')}</b></p><div class="row"><button type="button" class="tiny" data-s="open" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">Open</button><button type="button" class="tiny" data-s="reuse" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">Reuse it</button></div></div></div>`).join('')
-      :`<p class="sm mut sblank">When a script works, open it and tap <b>Mark as viral 🔥</b>. It shows up here so you can reuse it for the same product or a different one.</p>`}
+  if(scrTab==='film'){const L=toFilmAll();
+    return L.length?L.map(([p,s])=>scrCard(p,s,'film')).join('')
+      :`<p class="sm mut sblank">Nothing to film yet. When you finish a script, tap <b>To film</b> on it and it waits here. Tap <b>▶ Read it</b>, film, then tap <b>🎬 Filmed</b>.</p>`}
+  if(scrTab==='filmed'){const all=filmedAll(),L=scrFF==='viral'?all.filter(([,s])=>s.viral):all;
+    return `<div class="chips sfil">${[['all','All'],['viral','🔥 Viral only']].map(([k,t])=>`<button type="button" class="chip ${scrFF===k?'on':''}" data-s="ffilt" data-f="${k}">${t}</button>`).join('')}</div>`
+      +(L.length?L.map(([p,s])=>scrCard(p,s,'filmed')).join('')
+      :`<p class="sm mut sblank">${scrFF==='viral'?'No viral scripts yet. Tap <b>🔥 Viral?</b> on a filmed script that did well.':'Scripts you’ve filmed show up here. Open your best ones and tap <b>Rewrite it</b> to use them again.'}</p>`)}
   if(scrTab==='hooks'){const L=S.hooks||[];
-    return L.length?L.map((h,i)=>`<div class="scard hk"><p>${esc(h.t)}</p><div class="row"><button type="button" class="tiny" data-s="copyhook" data-i="${i}">Copy</button><button type="button" class="tiny" data-s="usehook" data-i="${i}" ${scrSid?'':'disabled'}>Use in open script</button><button type="button" class="tiny" data-s="delhook" data-i="${i}">Delete</button></div></div>`).join('')
+    return L.length?L.map((h,i)=>`<div class="scard hk"><p>${esc(h.t)}</p><div class="row"><button type="button" class="cbtn" data-s="copyhook" data-i="${i}">Copy</button><button type="button" class="cbtn" data-s="usehook" data-i="${i}" ${scrSid?'':'disabled'}>Use in open script</button><button type="button" class="cbtn" data-s="delhook" data-i="${i}">Delete</button></div></div>`).join('')
       :`<p class="sm mut sblank">Tap <b>Save hook</b> on any script to keep a hook you love. They wait here to reuse.</p>`}
   const L=samplesFor(scrQ,scrF);
-  return `<div class="chips sfil">${[['all','All'],['todo','To post'],['has','Has scripts'],['none','No script yet']].map(([k,t])=>`<button type="button" class="chip ${scrF===k?'on':''}" data-s="filt" data-f="${k}">${t}</button>`).join('')}</div>`
+  return `<div class="chips sfil">${[['all','All'],['has','Has scripts'],['none','No script yet']].map(([k,t])=>`<button type="button" class="chip ${scrF===k?'on':''}" data-s="filt" data-f="${k}">${t}</button>`).join('')}</div>`
     +(L.length?L.slice(0,200).map(p=>sampleRow(p,p.id===scrPid)).join(''):`<p class="sm mut sblank">${scrQ?'No samples match.':'No samples here.'}</p>`);
 }
 function scrRight(){
@@ -2011,19 +2067,21 @@ function scrRight(){
   const head=`<div class="shead">${scrThumb(p)}<div><b>${esc(p.name)}</b><span class="sm mut">${[p.variant,sec(p)==='todo'&&p.arrived?`post by ${nice(due(p))}`:''].filter(Boolean).map(esc).join(' · ')}</span></div></div>`;
   if(!s)return head+pills+`<div class="sempty"><p class="sm mut">Pick a script above, or start a new one.</p><button type="button" class="pri" data-s="new">+ Write a script</button></div>`;
   const has=scrHas(s),real=!!s.id,ta=(k,l,ph,rows)=>`<label class="sf"><span>${l}</span><textarea data-sk="${k}" rows="${rows}" placeholder="${ph}">${esc(s[k]||'')}</textarea></label>`;
-  return head+pills+`<div class="spaper">${s.from?`<p class="sm mut sfrom">Reused from a viral script — change anything you want.</p>`:''}
+  return head+pills+`<div class="spaper">${s.from?`<p class="sm mut sfrom">${s.from==='ai'?'Started by the AI':'Rewritten from a script you liked'} — change anything you want.</p>`:''}
     ${ta('hook','Hook','What grabs them in the first 3 seconds',2)}
     ${ta('body','What to say','A few short lines, the way you’d say it',6)}
     ${ta('end','Ending','e.g. it’s in the orange cart if you want it',2)}</div>
     <div class="sbtns"><button type="button" class="pri" data-s="save">Save</button><button type="button" class="ghost" data-s="tp" ${has?'':'disabled'}>▶ Read it</button><button type="button" class="ghost" data-s="copy" ${has?'':'disabled'}>Copy</button><button type="button" class="ghost sico" data-s="savehook" ${st0(s.hook)?'':'disabled'}>${STAR}Save hook</button></div>
-    <div class="sbtns sb2"><button type="button" class="chip ${s.done?'on':''}" data-s="done" ${real&&has?'':'disabled'}>${s.done?'✓ Done':'Mark as done'}</button><button type="button" class="chip vir ${s.viral?'on':''}" data-s="viral" ${real&&has?'':'disabled'}>${s.viral?'Viral 🔥':'Mark as viral 🔥'}</button>${s.viral?`<button type="button" class="chip" data-s="reuse" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">Reuse it</button>`:''}<span class="grow"></span>${real?`<button type="button" class="chip sdel" data-s="del">Delete</button>`:''}</div>`;
+    <div class="sseg" role="group" aria-label="Where this script is">${[['draft','Draft'],['film','To film'],['filmed','🎬 Filmed']].map(([k,t])=>{const on=(k==='filmed'&&isFilmed(s))||(k==='film'&&s.done&&!isFilmed(s))||(k==='draft'&&!s.done&&!isFilmed(s));return `<button type="button" class="${on?'on':''}" data-s="st" data-v="${k}" ${real&&has?'':'disabled'}>${t}</button>`}).join('')}</div>
+    <div class="sbtns sb2">${isFilmed(s)?`<button type="button" class="chip vir ${s.viral?'on':''}" data-s="viral">${s.viral?'Viral 🔥':'Mark as viral 🔥'}</button><button type="button" class="chip" data-s="reuse" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">Rewrite it</button>`:''}<span class="grow"></span>${real?`<button type="button" class="chip sdel" data-s="del">Delete</button>`:''}</div></div>`;
 }
 function renderScr(){
   const v=$('#scrView');if(!v||v.hidden)return;
   const w=!!(scrPid&&P.get(scrPid));if(!w&&scrPid)scrClose();
   $('#scrL').hidden=w;$('#scrW').hidden=!w;v.classList.toggle('writing',w);
   if(!w){const nv=viralAll().length,nh=(S.hooks||[]).length;
-    $('#scrTabs').innerHTML=[['samples','Samples'],['viral','Viral scripts'+(nv?' · '+nv:'')],['hooks','Saved hooks'+(nh?' · '+nh:'')]].map(([k,t])=>`<button type="button" class="chip ${scrTab===k?'on':''}" data-s="tab" data-t2="${k}">${t}</button>`).join('');
+    const nf=toFilmAll().length,nd=filmedAll().length;
+    $('#scrTabs').innerHTML=[['samples','Samples'],['film','To film'+(nf?' · '+nf:'')],['filmed','Filmed'+(nd?' · '+nd:'')],['hooks','Saved hooks'+(nh?' · '+nh:'')]].map(([k,t])=>`<button type="button" class="chip ${scrTab===k?'on':''}" data-s="tab" data-t2="${k}">${t}</button>`).join('');
     $('#scrSearch').hidden=scrTab!=='samples';
     if(!(document.activeElement&&document.activeElement.id==='q-scr'))$('#q-scr').value=scrQ;
     $('#scrList').innerHTML=scrLeft();return}
@@ -2032,7 +2090,7 @@ function renderScr(){
   $('#scrSaved').textContent=empty?'':(scrDirty?'Saving…':'Saved ✓');
   const ed=$('#scrEd'),f=document.activeElement,typing=f&&ed.contains(f)&&f.dataset.sk,key=scrPid+'/'+(scrSid||'');
   if(typing&&ed.dataset.for===key){const tmp=document.createElement('div');tmp.innerHTML=scrRight();
-    for(const sel of ['.spills','.sbtns:not(.sb2)','.sb2']){const x=ed.querySelector(sel),y=tmp.querySelector(sel);if(x&&y)x.replaceWith(y)}}
+    for(const sel of ['.spills','.sseg','.sbtns:not(.sb2)','.sb2']){const x=ed.querySelector(sel),y=tmp.querySelector(sel);if(x&&y)x.replaceWith(y)}}
   else{ed.innerHTML=scrRight();ed.querySelectorAll('[data-sk]').forEach(grow)}
   ed.dataset.for=key;
 }
@@ -2063,8 +2121,14 @@ document.addEventListener('click',e=>{
   else if(a==='tp'&&cur)teleprompt(cur);
   else if(a==='copy'&&cur){const t=scrTxt(cur);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Script copied'),()=>toast('Couldn’t copy — press and hold the text to copy it'))}
   else if(a==='savehook'&&cur)saveHook(cur.hook);
-  else if(a==='done'&&cur){patchScr(scrPid,scrSid,{done:!cur.done},true);toast(cur.done?'Back to draft':'Marked as done ✓');renderScr()}
-  else if(a==='viral'&&cur){patchScr(scrPid,scrSid,{viral:!cur.viral,done:cur.done||!cur.viral},true);toast(cur.viral?'No longer marked viral':'Marked as viral 🔥 · find it under Viral scripts');renderScr()}
+  else if(a==='st'&&cur){const v=b.dataset.v;patchScr(scrPid,scrSid,v==='draft'?{done:false,filmed:false,viral:false}:v==='film'?{done:true,filmed:false,viral:false}:{done:true,filmed:true,filmedAt:cur.filmedAt||Date.now()},true);
+    toast(v==='draft'?'Back to draft':v==='film'?'Ready to film · find it under To film':'Filmed 🎬 · find it under Filmed');renderScr()}
+  else if(a==='ffilt'){scrFF=b.dataset.f;renderScr()}
+  else if(a==='tpgo'){const p=P.get(b.dataset.pid),x=p&&scrs(p).find(y=>y.id===b.dataset.sid);if(x)teleprompt(x,p.id)}
+  else if(a==='filmgo'||a==='virgo'){const pid=b.dataset.pid,sid=b.dataset.sid,p=P.get(pid),x=p&&scrs(p).find(y=>y.id===sid);if(!x)return;
+    if(a==='filmgo'){patchScr(pid,sid,{done:true,filmed:true,filmedAt:Date.now()},true);toast('Filmed 🎬 · moved to Filmed',()=>{patchScr(pid,sid,{filmed:false},true);renderScr()})}
+    else{patchScr(pid,sid,{viral:!x.viral,filmed:true,done:true},true);toast(x.viral?'No longer marked viral':'Marked as viral 🔥')}renderScr()}
+  else if(a==='viral'&&cur){patchScr(scrPid,scrSid,{viral:!cur.viral,done:true,filmed:true},true);toast(cur.viral?'No longer marked viral':'Marked as viral 🔥');renderScr()}
   else if(a==='del'&&cur){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to delete';return}
     const p=P.get(scrPid),prev=JSON.parse(JSON.stringify(p)),rest=scrs(p).filter(s=>s.id!==scrSid);writeScrs(scrPid,rest,true);scrSid=(rest.slice(-1)[0]||{}).id||null;scrPend=!scrSid;toast('Script deleted',()=>{put(prev,true);renderScr()});renderScr()}
   else if(a==='reuse')reuse(b.dataset.pid,b.dataset.sid);
@@ -2080,6 +2144,131 @@ function scrClean(){const p=scrPid&&P.get(scrPid);if(!p||!scrSid)return;const s=
 $('#scrBack').addEventListener('click',()=>showPage('home'));
 $('#scrX').addEventListener('click',scrExit);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scrPid&&page==='scr'&&$('#scrOv').hidden&&$('#tp').hidden)scrExit()});
+/* ---------- AI scripts: its own page, kept apart from the Scripts page ---------- */
+/* S.ai = { d: [drafts], les: [rules it learned or was taught], ed: [what the AI wrote vs what was kept] }
+   draft = {id, pid, src:{pid,sid,hook,body,end}, ask, hook, body, end, fb:[{t,good,at}], n, at, up, kept}
+   Every rewrite is sent the rules, the notes on this draft, scripts that were filmed or went viral, and edits made
+   to earlier AI scripts — that's how it gets better. It never goes near TikTok. */
+let aiLesOpen=false, aiId=null, aiBusy=false, aiPick=null, aiT=0;
+const AI=()=>{if(!S.ai||typeof S.ai!=='object')S.ai={};const a=S.ai;a.d=a.d||[];a.les=a.les||[];a.ed=a.ed||[];return a};
+const aiCur=()=>AI().d.find(d=>d.id===aiId)||null;
+function aiSave(now){clearTimeout(aiT);if(now)putS();else aiT=setTimeout(()=>putS(),800)}
+function aiPatch(id,patch,now){const a=AI();a.d=a.d.map(d=>d.id===id?{...d,...patch,up:Date.now()}:d);aiSave(now)}
+async function aiImg(p){try{if(!p||!p.imgId)return null;const r=await fetch('/_blob/'+encodeURIComponent(p.imgId));return r.ok?await r.blob():null}catch(e){return null}}
+
+function aiPrompt(p,src,d){
+  const a=AI(),flat=x=>scrTxt(x).replace(/\n+/g,' / ').slice(0,420);
+  const best=[...viralAll(),...filmedAll().filter(([,s])=>!s.viral)].filter(([,s])=>!src||s.id!==src.sid).slice(0,6);
+  const L=[`You help a TikTok Shop creator rewrite short scripts for product videos they film themselves.
+Write it like a real person talking to a friend on camera, not like an AI or an ad: casual, short lines, natural. Never use phrases like "game-changer", "elevate", "must-have", "look no further", "in today's video", "let's dive in", "trust me". Keep it honest: no medical claims, no promised results, no made-up prices or discounts. About 15-30 seconds out loud.`];
+  L.push(`PRODUCT: ${p.name||''}${p.variant?`\nVariant: ${p.variant}`:''}${p.shop?`\nShop: ${p.shop}`:''}${p.notes?`\nTheir notes about it: ${p.notes}`:''}
+A photo of the product is attached if there is one — use what you can see.`);
+  if(src)L.push(`START FROM THIS SCRIPT — they liked it. Keep what makes it work (the hook style, the rhythm, the ending), but change the wording so it's fresh and fits this product. Don't copy lines word for word.\nHook: ${src.hook||''}\nWhat to say: ${(src.body||'').replace(/\n+/g,' / ')}\nEnding: ${src.end||''}`);
+  if(a.les.length)L.push(`RULES THEY TAUGHT YOU — always follow these:\n${a.les.slice(0,30).map(r=>'• '+r.t).join('\n')}`);
+  if(best.length)L.push(`HOW THEY TALK — scripts they filmed${viralAll().length?' (the ones marked VIRAL did best)':''}. Match this voice, don't copy:\n${best.map(([,s])=>'• '+(s.viral?'VIRAL: ':'')+flat(s)).join('\n')}`);
+  const eds=a.ed.slice(0,5);
+  if(eds.length)L.push(`HOW THEY FIXED YOUR EARLIER SCRIPTS — learn from the changes:\n${eds.map(e=>`• You wrote: ${e.ai}\n  They changed it to: ${e.final}`).join('\n')}`);
+  if(d&&d.fb&&d.fb.length)L.push(`YOUR LAST VERSION OF THIS SCRIPT:\nHook: ${d.hook}\nWhat to say: ${(d.body||'').replace(/\n+/g,' / ')}\nEnding: ${d.end}\n\nWHAT THEY SAID ABOUT IT (newest last — fix what they didn't like, keep what they liked):\n${d.fb.slice(-6).map(f=>`• ${f.good===true?'Liked: ':f.good===false?'Didn’t like: ':''}${f.t}`).join('\n')}`);
+  if(d&&d.ask)L.push(`THEY ASKED FOR: ${d.ask}`);
+  L.push(`Reply with JSON only: {"hook":"one hook, under 15 words","body":"what to say, 3-6 short lines separated by \\n","end":"one short natural ending that points to the orange cart / TikTok Shop","lesson":"${d&&d.fb&&d.fb.length?'one short rule to remember for every future script, based on what they said (under 20 words)':''}"}`);
+  return L.join('\n\n');
+}
+async function aiWrite(id){
+  const a=AI(),d=a.d.find(x=>x.id===id),p=d&&P.get(d.pid);if(!d||!p||aiBusy)return;
+  if(!SM){toast('The AI isn’t available right now');return}
+  aiBusy=true;renderAi();
+  try{
+    const im=await aiImg(p);let j=null;
+    for(let n=0;n<2&&!j;n++){try{j=await SM.json(aiPrompt(p,d.src,d),{images:im?[im]:[],temperature:.9})}catch(e){if(e&&e.code==='rate_limited'&&n===0){await wait(6000);continue}throw e}}
+    if(!j||!(j.body||j.hook||j.hooks))throw new Error('empty');
+    const hook=st0(j.hook||(Array.isArray(j.hooks)?j.hooks[0]:'')),les=st0(j.lesson);
+    if(les&&!a.les.some(r=>norm(r.t)===norm(les)))a.les=[{t:les,at:today(),auto:1},...a.les].slice(0,40);
+    aiPatch(id,{hook,body:st0(j.body),end:st0(j.end),orig:{hook,body:st0(j.body),end:st0(j.end)},n:(d.n||0)+1},true);
+    toast(d.n?'Rewritten with your notes ✨':'Here’s a first try — tell it what you think');
+  }catch(e){toast(e&&e.code==='rate_limited'?'Free AI limit reached for now — try again in a minute':'Couldn’t write it right now — try again')}
+  finally{aiBusy=false;renderAi()}
+}
+function aiNew(pid,src,ask){const a=AI(),d={id:uid(),pid,src:src?{pid:src.pid,sid:src.id,hook:src.hook||'',body:src.body||'',end:src.end||''}:null,ask:st0(ask),hook:'',body:'',end:'',fb:[],n:0,at:Date.now(),up:Date.now()};
+  a.d=[d,...a.d].slice(0,60);aiSave(true);aiId=d.id;renderAi();window.scrollTo({top:0,behavior:'instant'});aiWrite(d.id)}
+
+/* ---------- the page ---------- */
+function aiList(){
+  const a=AI(),L=a.d.filter(d=>P.get(d.pid));
+  const rules=`<details class="ailes"${a.les.length&&!aiLesOpen?'':' open'}><summary><b>What it’s learned</b><span class="sm mut">${a.les.length?pl(a.les.length,'rule'):'nothing yet'}</span></summary>
+    ${a.les.map((r,i)=>`<div class="airule"><span>${esc(r.t)}</span><button type="button" class="cbtn" data-ai="delrule" data-i="${i}" aria-label="Delete this rule">✕</button></div>`).join('')||'<p class="sm mut" style="margin:6px 0 10px">Every time you tell it what you liked or didn’t, it writes a rule here. You can also teach it one yourself.</p>'}
+    <form class="airadd" data-ai="addrule"><input id="aiRule" placeholder="Teach it a rule, e.g. never say “obsessed”" autocomplete="off"><button type="submit" class="cbtn">Add</button></form></details>`;
+  const rows=L.length?L.map(d=>{const p=P.get(d.pid);return `<button type="button" class="srow" data-ai="open" data-id="${esc(d.id)}">${scrThumb(p)}<span class="si"><b>${esc(d.hook||'Writing…')}</b><span class="sm mut">${esc(p.name)}${d.kept?' · moved to your scripts':''}</span></span><span class="scnt${d.kept?' has':''}">${d.kept?'Kept':((d.n||0)===1?'1 try':(d.n||0)+' tries')}</span></button>`}).join('')
+    :`<p class="sm mut sblank">No AI scripts yet. Tap <b>✨ New AI script</b> and pick a script you like. It rewrites it, you tell it what you think, and it learns.</p>`;
+  return `<button type="button" class="pri wide aigo" data-ai="new">✨ New AI script</button>${rules}<h2 class="slab">AI scripts</h2>${rows}`;
+}
+function aiEditor(){
+  const d=aiCur(),p=d&&P.get(d.pid);if(!p)return '';
+  const ta=(k,l,rows)=>`<label class="sf"><span>${l}</span><textarea data-ak="${k}" rows="${rows}" ${aiBusy?'disabled':''}>${esc(d[k]||'')}</textarea></label>`;
+  const fb=d.fb.length?`<div class="aifb">${d.fb.slice(-4).map(f=>`<p class="sm"><b>${f.good===true?'👍':f.good===false?'👎':'💬'}</b> ${esc(f.t)}</p>`).join('')}</div>`:'';
+  return `<div class="shead">${scrThumb(p)}<div><b>${esc(p.name)}</b><span class="sm mut">${d.src?`Rewrite of: “${esc((d.src.hook||'').slice(0,70))}”`:'New script'}${d.n?` · try ${d.n}`:''}</span></div></div>
+    ${aiBusy?`<div class="sbusy">✨ Writing…</div>`:''}
+    <div class="spaper">${ta('hook','Hook',2)}${ta('body','What to say',6)}${ta('end','Ending',2)}</div>
+    <p class="sm mut" style="margin:-4px 4px 14px">Change anything you want right here. What you change teaches it too.</p>
+    <div class="spaper aitalk"><label class="sf"><span>What did you like or not like?</span><textarea id="aiNote" rows="2" placeholder="e.g. love the hook, but the middle sounds too salesy"></textarea></label>
+      <div class="chips" style="margin:2px 0 10px"><button type="button" class="chip" data-ai="good" data-v="1">👍 Liked it</button><button type="button" class="chip" data-ai="good" data-v="0">👎 Not it</button></div>
+      ${fb}</div>
+    <div class="sbtns"><button type="button" class="pri" data-ai="redo" ${aiBusy?'disabled':''}>✨ Rewrite with my notes</button><button type="button" class="ghost" data-ai="keep" ${aiBusy||!scrHas(d)?'disabled':''}>${d.kept?'Moved ✓ Move again':'Move to my scripts'}</button></div>
+    <div class="sbtns sb2"><button type="button" class="ghost" data-ai="tp" ${scrHas(d)?'':'disabled'}>▶ Read it</button><span class="grow"></span><button type="button" class="chip sdel" data-ai="del">Delete</button></div>`;
+}
+function renderAi(){
+  const v=$('#aiView');if(!v||v.hidden)return;
+  const w=!!(aiId&&aiCur()&&P.get(aiCur().pid));if(!w)aiId=null;
+  $('#aiL').hidden=w;$('#aiW').hidden=!w;v.classList.toggle('writing',w);
+  if(!w){if(!(document.activeElement&&document.activeElement.id==='aiRule'))$('#aiList').innerHTML=aiList();return}
+  const ed=$('#aiEd'),f=document.activeElement,typing=f&&ed.contains(f)&&(f.dataset.ak||f.id==='aiNote');
+  if(typing&&ed.dataset.for===aiId&&!aiBusy){const tmp=document.createElement('div');tmp.innerHTML=aiEditor();for(const sel of ['.aifb','.sbtns:not(.sb2)','.sb2']){const x=ed.querySelector(sel),y=tmp.querySelector(sel);if(x&&y)x.replaceWith(y);else if(y&&sel==='.aifb')ed.querySelector('.aitalk').appendChild(y)}}
+  else{const note=$('#aiNote')&&ed.dataset.for===aiId?$('#aiNote').value:'';ed.innerHTML=aiEditor();if(note)$('#aiNote').value=note;ed.querySelectorAll('textarea').forEach(grow)}
+  ed.dataset.for=aiId;
+}
+/* pick what to start from */
+function aiStart(pre){
+  const L=[...viralAll(),...filmedAll().filter(([,s])=>!s.viral),...toFilmAll(),...allScr(s=>scrHas(s)&&!s.done&&!isFilmed(s))];
+  const o=$('#scrOv');aiPick=pre||null;
+  const step1=()=>`<div class="sheet" role="dialog" aria-label="New AI script"><h2>New AI script</h2><p class="sm mut" style="margin-top:-8px">Pick a script you like. The AI rewrites it in your voice.</p>
+    <div class="rlist">${L.length?L.map(([p,s])=>`<button type="button" class="srow" data-ai="src" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">${scrThumb(p)}<span class="si"><b>${scrFirst(s)}</b><span class="sm mut">${esc(p.name)} · ${scrStatus(s)[0]}</span></span></button>`).join(''):'<p class="sm mut">You don’t have any scripts yet — write one on the Scripts page first, or start from nothing below.</p>'}</div>
+    <div class="row" style="margin-top:12px"><button type="button" class="ghost" data-ai="nosrc">Start from nothing</button><button type="button" class="ghost" data-ai="ix">Cancel</button></div></div>`;
+  const step2=()=>{const src=aiPick&&aiPick.s,rows=q=>samplesFor(q,'all').slice(0,40).map(x=>`<button type="button" class="srow" data-ai="for" data-pid="${esc(x.id)}">${scrThumb(x)}<span class="si"><b>${esc(x.name)}</b><span class="sm mut">${esc(x.variant||'')}</span></span></button>`).join('')||'<p class="sm mut">No samples match.</p>';
+    return `<div class="sheet" role="dialog" aria-label="Which product?"><h2>Which product is it for?</h2>
+    ${src?`<button type="button" class="pri wide" data-ai="for" data-pid="${esc(aiPick.pid)}">Same product</button>`:''}
+    <label class="f" style="margin-top:14px"><span>Anything to change? (optional)</span><input id="aiAsk" placeholder="e.g. make it shorter, funnier, start with a question" autocomplete="off"></label>
+    <label class="f"><span>${src?'Or a different product':'Pick the product'}</span><input type="search" id="aiq" placeholder="Search your samples…" autocomplete="off"></label>
+    <div id="airl" class="rlist">${rows('')}</div><div class="row" style="margin-top:12px"><button type="button" class="ghost" data-ai="ix">Cancel</button></div></div>`};
+  o.innerHTML=pre?step2():step1();o.hidden=false;
+  o.dataset.ai=1;
+  const wire=()=>{const q=$('#aiq');if(q)q.addEventListener('input',e=>{const src=aiPick&&aiPick.s;$('#airl').innerHTML=samplesFor(e.target.value,'all').slice(0,40).map(x=>`<button type="button" class="srow" data-ai="for" data-pid="${esc(x.id)}">${scrThumb(x)}<span class="si"><b>${esc(x.name)}</b><span class="sm mut">${esc(x.variant||'')}</span></span></button>`).join('')||'<p class="sm mut">No samples match.</p>'})};
+  o._step2=()=>{o.innerHTML=step2();wire()};wire();
+}
+document.addEventListener('input',e=>{const t=e.target,d=aiCur();if(t.dataset&&t.dataset.ak&&d){grow(t);aiPatch(d.id,{[t.dataset.ak]:t.value});$('#aiSaved').textContent='Saving…';clearTimeout(scrT2);scrT2=setTimeout(()=>{const x=$('#aiSaved');if(x)x.textContent='Saved ✓'},1000)}});
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('ailes'))aiLesOpen=e.target.open},true);
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-ai=addrule]');if(!f)return;e.preventDefault();const t=st0($('#aiRule').value);if(!t)return;const a=AI();if(a.les.some(r=>norm(r.t)===norm(t))){toast('It already knows that one');return}a.les=[{t,at:today()},...a.les].slice(0,40);putS();$('#aiRule').value='';toast('Rule added — it’ll follow it from now on');renderAi()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ai]');if(!b||b.tagName==='FORM')return;const k=b.dataset.ai,a=AI(),d=aiCur(),o=$('#scrOv');
+  if(k==='new')aiStart();
+  else if(k==='ix')o.hidden=true;
+  else if(k==='src'){const p=P.get(b.dataset.pid),s=p&&scrs(p).find(x=>x.id===b.dataset.sid);if(s){aiPick={pid:p.id,s:{...s,pid:p.id}};o._step2()}}
+  else if(k==='nosrc'){aiPick=null;o._step2()}
+  else if(k==='for'){const ask=$('#aiAsk')?$('#aiAsk').value:'';o.hidden=true;aiNew(b.dataset.pid,aiPick&&aiPick.s,ask)}
+  else if(k==='open'){aiId=b.dataset.id;renderAi();window.scrollTo({top:0,behavior:'instant'})}
+  else if(k==='delrule'){a.les=a.les.filter((_,i)=>i!==+b.dataset.i);putS();renderAi()}
+  else if(!d)return;
+  else if(k==='good'||k==='redo'){const n=$('#aiNote'),t=st0(n&&n.value),good=k==='good'?b.dataset.v==='1':null;
+    if(k==='good'&&!t){d.fb.push({t:good?'Liked this version':'Didn’t like this version',good,at:Date.now()})}
+    else if(t)d.fb.push({t,good,at:Date.now()});
+    if(n)n.value='';aiPatch(d.id,{fb:d.fb},true);
+    if(k==='redo'||t)aiWrite(d.id);else{toast(good?'Noted 👍':'Noted 👎 — add why, then tap Rewrite');renderAi()}}
+  else if(k==='keep'){const p=P.get(d.pid);if(!p)return;const sid=newScr(d.pid,{hook:d.hook,body:d.body,end:d.end,id:'ai'});
+    if(d.orig&&scrTxt(d.orig)!==scrTxt(d)){a.ed=[{ai:scrTxt(d.orig).replace(/\n+/g,' / ').slice(0,300),final:scrTxt(d).replace(/\n+/g,' / ').slice(0,300)},...a.ed].slice(0,10)}
+    aiPatch(d.id,{kept:1},true);toast('Moved to your scripts as a draft ✓');renderAi()}
+  else if(k==='tp')teleprompt({hook:d.hook,body:d.body,end:d.end});
+  else if(k==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to delete';return}const prev=[...a.d];a.d=a.d.filter(x=>x.id!==d.id);aiId=null;putS();toast('AI script deleted',()=>{AI().d=prev;putS();renderAi()});renderAi()}
+});
+$('#aiBack').addEventListener('click',()=>showPage('home'));
+$('#aiX').addEventListener('click',()=>{aiId=null;renderAi();window.scrollTo({top:0,behavior:'instant'})});
 
 }
 </script>
