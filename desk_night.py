@@ -30,11 +30,14 @@ def stars_svg(seed=7):
 NIGHT = ':not([data-court=spring]):not([data-court=summer]):not([data-court=winter])'
 # Courts that have a wide (Mac) picture. sel = how the page marks that court; ratio = picture width/height;
 # bg = page colour the picture fades into; hide = phone-only parts to switch off on a big screen.
+# Spring on a big screen: see-through smoky-glass boxes and champagne-gold buttons (chosen Dec 31)
+SPRING_GLASS = ':root[data-court=spring]{--bg:rgba(16,11,8,.8)!important;--card:rgba(30,22,16,.72)!important;--line:rgba(236,200,140,.32)!important;--mut:#d9c7a8!important;--ink:#f6ead6!important;--te:#f1dcaa!important;--teS:rgba(241,220,170,.16)!important}html body[data-court=spring] .today,html body[data-court=spring] .card,html body[data-court=spring] .reqbtn,html body[data-court=spring] .cap,html body[data-court=spring] .cap.ok,html body[data-court=spring] .cap.warn,html body[data-court=spring] .cap.bad,html body[data-court=spring] .mitem,html body[data-court=spring] .grp.asap{background:radial-gradient(90% 70% at 100% 0%,rgba(255,220,160,.12),transparent 60%),linear-gradient(180deg,rgba(38,28,20,.62),rgba(16,11,8,.72))!important;border:1px solid rgba(236,200,140,.5)!important;box-shadow:inset 0 0 0 4px rgba(0,0,0,.25),inset 0 0 0 5px rgba(255,220,160,.18),0 12px 34px rgba(0,0,0,.45),0 0 26px rgba(255,200,120,.18)!important}html body[data-court=spring] .streak{background:rgba(16,11,8,.72)!important;border:1px solid rgba(236,200,140,.5)!important}html body[data-court=spring] header .ghost{background:radial-gradient(circle at 50% 30%,rgba(38,28,20,.75),rgba(16,11,8,.85))!important;border:1px solid rgba(236,200,140,.5)!important}html body[data-court=spring] .pri,html body[data-court=spring] .fab,html body[data-court=spring] .tabs button[aria-selected=true],html body[data-court=spring] .slot.on{background:linear-gradient(90deg,#c8a467,#f1dcaa)!important;color:#2a1a0c!important}html body[data-court=spring] .fab2,html body[data-court=spring] .tabs button{background:rgba(16,11,8,.8)!important;border:1px solid rgba(236,200,140,.5)!important;color:#f6ead6!important}html body[data-court=spring] .sheet,html body[data-court=spring] .mpanel{background:linear-gradient(180deg,#2a1f15,#140e09)!important;border-top:1px solid rgba(236,200,140,.4)!important}html body[data-court=spring] .toast{background:#1f1610!important;border:1px solid rgba(236,200,140,.45)!important}html body[data-court=spring] .capH b{color:#f1dcaa!important}html body[data-court=spring] .tabs{background:transparent!important}'
 COURTS = {
     # night: the picture starts a little lower so its moon and three stars sit below the week bar
     'night':  dict(sel=NIGHT, ratio=1.5, bg='#0a1230', hide='#sky,#starfield', shift=150, sky='17,22,46'),
     # spring keeps its roses, petals and vines around the cards (phone size); the sunbeams belong to the phone picture
-    'spring': dict(sel='[data-court=spring]', ratio=1.5, bg='#0c1f17', stars=False, top='30,18,22', top_a=.55,
+    'spring': dict(sel='[data-court=spring]', ratio=1.5, bg='linear-gradient(180deg,#3a2c1e 0,#2a2016 1200px,#1f1811 100%) #1f1811',
+                   stars=False, top='30,18,22', top_a=.55, raw=SPRING_GLASS,
                    hide='#skySpring>img,#skySpring>div',
                    extra='h1{text-shadow:0 1px 3px rgba(30,15,10,.8),0 0 16px rgba(30,15,10,.6)}.tagline{text-shadow:0 1px 3px rgba(30,15,10,.8),0 0 14px rgba(30,15,10,.6)}'
                          '.sect{filter:drop-shadow(0 1px 1.5px rgba(20,12,8,.95)) drop-shadow(0 0 8px rgba(20,12,8,.8)) drop-shadow(0 0 3px rgba(20,12,8,.9))!important}'),
@@ -56,7 +59,7 @@ SHARED = ('#stWide .stSky{position:absolute;top:0;left:0;width:100%;height:38%;z
        'body[data-anim=off] #stWide .tw,body[data-anim=off] #stStars .tw{animation:none}'
        '@media (prefers-reduced-motion:reduce){#stWide .tw,#stStars .tw{animation:none}}')
 
-def court_css(c, sel, ratio, bg, hide, pic, stars=True, top='5,8,25', top_a=.35, extra='', shift=0, sky=None):
+def court_css(c, sel, ratio, bg, hide, pic, stars=True, top='5,8,25', top_a=.35, extra='', shift=0, sky=None, raw=''):
     hb = ','.join(f'html body{sel} {x}' for x in hide.split(','))
     return ((f'html{sel}{{background:{bg}!important}}' if bg else '') + f'html{sel} body{{background:transparent!important}}'
             f'{hb}{{display:none!important}}'
@@ -67,7 +70,7 @@ def court_css(c, sel, ratio, bg, hide, pic, stars=True, top='5,8,25', top_a=.35,
                f'background:url(/theme/{pic}) center top/cover no-repeat;')
             + f'-webkit-mask-image:{FADE};mask-image:{FADE}}}'
             f'html body{sel} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba({top},{top_a}),rgba({top},0) 22%)}}'
-            + ''.join(f'html body{sel} {r}}}' for r in extra.split('}') if r)
+            + ''.join(f'html body{sel} {r}}}' for r in extra.split('}') if r) + raw
             + (f'html body{sel} #stStars{{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none}}' if stars
                else f'html body{sel} #stWide .stSky{{display:none}}'))
 
