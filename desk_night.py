@@ -14,6 +14,21 @@ def sky_svg(seed=21, W=1600, H=420, dots=85, sparks=10):
     body = ''.join(f'<g class="tw tw{k}">{"".join(v)}</g>' for k, v in g.items())
     return f'<svg class="stSky" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMin slice"><g fill="#fff">{body}</g></svg>'
 
+def roses_html(seed=11, clusters=14):
+    """Little bunches of roses down the left and right sides of the page (Spring Court, big screens only).
+    Kept out of the middle column where the cards and words are."""
+    r = random.Random(seed); out = []
+    for i in range(clusters):
+        side = 'left' if i % 2 == 0 else 'right'
+        f = r.uniform(.12, .78); y = 190 + i * 170 + r.uniform(-50, 50)
+        for k in range(r.choice([2, 3, 3])):
+            w = r.choice([62, 70, 80]) if k == 0 else r.choice([38, 44, 50])
+            dx = 0 if k == 0 else r.uniform(-46, 46); dy = 0 if k == 0 else r.uniform(-34, 38)
+            rot = r.uniform(-35, 35); flip = r.choice([1, -1]); blush = ' b' if k and r.random() < .45 else ''
+            out.append(f'<i class="r{blush}" style="{side}:calc((50% - 360px) * {f:.2f} + {dx:.0f}px);top:{y + dy:.0f}px;width:{w}px;'
+                       f'height:{w * 46 / 58:.0f}px;transform:rotate({rot:.0f}deg) scaleX({flip});z-index:{3 - k}"></i>')
+    return '<div id="stRoses" aria-hidden="true">' + ''.join(out) + '</div>'
+
 def stars_svg(seed=7):
     r = random.Random(seed); W, H = 1600, 1000
     g = {k: [] for k in range(4)}
@@ -25,7 +40,7 @@ def stars_svg(seed=7):
         x, y = r.uniform(20, W - 20), r.uniform(20, H - 20); L = r.uniform(7, 15); h = L * .42; c = L * .07
         g[r.randrange(4)].append(f'<path class="sp" transform="translate({x:.0f} {y:.0f})" d="M0 {-L:.1f}Q{c:.1f} {-c:.1f} {h:.1f} 0Q{c:.1f} {c:.1f} 0 {L:.1f}Q{-c:.1f} {c:.1f} {-h:.1f} 0Q{-c:.1f} {-c:.1f} 0 {-L:.1f}Z"/>')
     body = ''.join(f'<g class="tw tw{k}">{"".join(v)}</g>' for k, v in g.items())
-    return ('<div id="stWide" aria-hidden="true">' + sky_svg() + '</div>' + f'<div id="stStars" aria-hidden="true"><svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">'
+    return ('<div id="stWide" aria-hidden="true">' + sky_svg() + '</div>' + roses_html() + f'<div id="stStars" aria-hidden="true"><svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">'
             f'<g fill="#fff">{body}</g></svg></div>')
 NIGHT = ':not([data-court=spring]):not([data-court=summer]):not([data-court=winter])'
 # Courts that have a wide (Mac) picture. sel = how the page marks that court; ratio = picture width/height;
@@ -36,7 +51,7 @@ COURTS = {
     # night: the picture starts a little lower so its moon and three stars sit below the week bar
     'night':  dict(sel=NIGHT, ratio=1.5, bg='#0a1230', hide='#sky,#starfield', shift=150, sky='17,22,46'),
     # spring keeps its roses, petals and vines around the cards (phone size); the sunbeams belong to the phone picture
-    'spring': dict(sel='[data-court=spring]', ratio=1.5, bg='linear-gradient(180deg,#3a2c1e 0,#2a2016 1200px,#1f1811 100%) #1f1811',
+    'spring': dict(sel='[data-court=spring]', ratio=1.5, bg='linear-gradient(180deg,#3a2c1e 0,#2a2016 1200px,#1f1811 2400px) no-repeat #1f1811',
                    stars=False, top='30,18,22', top_a=.55, raw=SPRING_GLASS,
                    hide='#skySpring>img,#skySpring>div',
                    extra='h1{text-shadow:0 1px 3px rgba(30,15,10,.8),0 0 16px rgba(30,15,10,.6)}.tagline{text-shadow:0 1px 3px rgba(30,15,10,.8),0 0 14px rgba(30,15,10,.6)}'
@@ -79,7 +94,13 @@ def build_css(root='.'):
     """Copy each wide picture to a name that includes its fingerprint, so browsers never show an old cached copy."""
     theme = pathlib.Path(root, 'public/theme')
     for old in theme.glob('*-wide*.jpg'): old.unlink()
-    out = '#stStars,#stWide{display:none}@media (min-width:820px){' + SHARED
+    rose = open(pathlib.Path(root, 'art/rose.uri')).read().strip()
+    out = ('#stStars,#stWide,#stRoses{display:none}@media (min-width:820px){' + SHARED
+           + 'html body[data-court=spring]{position:relative}'
+           + 'html body[data-court=spring] #stRoses{display:block;position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}'
+           + f'#stRoses .r{{position:absolute;background:url("{rose}") center/contain no-repeat;'
+           + 'filter:drop-shadow(0 0 7px rgba(215,42,68,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.5))}'
+           + '#stRoses .r.b{filter:hue-rotate(-14deg) saturate(.75) brightness(1.35) drop-shadow(0 0 7px rgba(255,160,180,.45)) drop-shadow(0 2px 3px rgba(0,0,0,.45))}')
     for c, o in COURTS.items():
         src = pathlib.Path(root, f'art/{c}-wide.jpg')
         if not src.exists(): continue          # no wide picture yet: that court keeps its phone look on a big screen
