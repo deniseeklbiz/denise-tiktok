@@ -61,9 +61,15 @@ CSS = f'''
  #list .card h3,#reqList .card h3,#trashList .card h3{{font-size:15px!important;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 
  /* the other pages get more room too */
- #nextView.wrap,#reqView.wrap,#errView.wrap,#vidView.wrap,#trashView.wrap,#setView.wrap,#priView.wrap{{max-width:1100px;padding:{BANNER - 120}px 36px 60px}}
+ #nextView.wrap,#reqView.wrap,#errView.wrap,#vidView.wrap,#trashView.wrap,#setView.wrap,#priView.wrap,#scrView.wrap{{max-width:1100px;padding:{BANNER - 120}px 36px 60px}}
  .nv h1{{font-size:44px;text-shadow:0 2px 12px rgba(0,0,0,.45)}}
  #setView.wrap{{max-width:820px}}
+ /* Scripts: the list on the left and the script on the right, both always showing */
+ #scrView.wrap{{max-width:1240px}}
+ #scrView .scols{{display:grid;grid-template-columns:380px minmax(0,1fr);gap:18px;align-items:start}}
+ #scrView .scrL,#scrView.editing .scrL{{display:block}}
+ #scrView .scrE{{display:block;position:sticky;top:20px}}
+ #scrView .nv>.nvtop{{display:none}}
 
  /* pop-up sheets open in the middle of the page instead of sliding up from the bottom */
  #ov{{padding-left:{SIDE}px}}

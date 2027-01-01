@@ -1,6 +1,6 @@
 import { guard, send, body } from './_lib.js';
 // Read a screenshot with Google Gemini (free tier) and return the JSON the app asked for.
-// body {prompt, images:[{type, data(base64)}]}
+// body {prompt, images:[{type, data(base64)}], temperature?} — also writes script drafts (with a higher temperature)
 const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].filter(Boolean);
 export default async function handler(req, res) {
   if (!(await guard(req, res))) return;
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } })
+        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: Math.max(0, Math.min(1.5, +b.temperature || 0)) } })
       });
       const j = await r.json();
       if (r.status === 429) limited = true;

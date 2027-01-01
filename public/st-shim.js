@@ -84,7 +84,7 @@
     async json(prompt, o) {
       const images = [];
       for (const im of (o && o.images) || []) { const u = await dataURL(await toBlob(im)); const m = /^data:([^;]+);base64,(.*)$/.exec(u); images.push({ type: m[1], data: m[2] }); }
-      const r = await J('/api/read', { method: 'POST', body: JSON.stringify({ prompt, images }) });
+      const r = await J('/api/read', { method: 'POST', body: JSON.stringify({ prompt, images, temperature: o && o.temperature }) });
       return r.json;
     }
   };
