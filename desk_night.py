@@ -59,7 +59,8 @@ COURTS = {
                    extra='h1{text-shadow:0 1px 3px rgba(30,15,10,.8),0 0 16px rgba(30,15,10,.6)}.tagline{text-shadow:0 1px 3px rgba(30,15,10,.8),0 0 14px rgba(30,15,10,.6)}'
                          '.sect{filter:drop-shadow(0 1px 1.5px rgba(20,12,8,.95)) drop-shadow(0 0 8px rgba(20,12,8,.8)) drop-shadow(0 0 3px rgba(20,12,8,.9))!important}'),
     # summer keeps its own blue-to-gold page colours, its bubbles and sparkles; no night stars in the daytime
-    'summer': dict(sel='[data-court=summer]', ratio=1.5, bg=None, stars=False, top='8,50,100', top_a=.5,
+    # summer on a big screen: water fades into a soft butter-cream yellow (chosen Dec 31, option 2)
+    'summer': dict(sel='[data-court=summer]', ratio=1.5, bg='linear-gradient(180deg,#d8effc 0,#e6f4ee 60vw,#fff3c8 80vw,#ffe9a0 110vw,#ffdf85 160vw) no-repeat #ffdf85', stars=False, top='8,50,100', top_a=.5,
                    extra='h1{text-shadow:0 1px 3px rgba(8,40,90,.75),0 0 14px rgba(8,40,90,.55)}.tagline{text-shadow:0 1px 3px rgba(8,40,90,.75),0 0 14px rgba(8,40,90,.55)}'
                          '.sect{text-shadow:0 0 6px rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.85)}',
                    hide='#skySummer>img,#skySummer .sstop,#skySummer .ssfade,#skySummer .sspb,#skySummer .smist'),
