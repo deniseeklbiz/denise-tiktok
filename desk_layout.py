@@ -65,12 +65,14 @@ CSS = f'''
  #nextView.wrap,#reqView.wrap,#errView.wrap,#vidView.wrap,#trashView.wrap,#setView.wrap,#priView.wrap,#scrView.wrap{{max-width:1100px;padding:{BANNER - 120}px 36px 60px}}
  .nv h1{{font-size:44px;text-shadow:0 2px 12px rgba(0,0,0,.45)}}
  #setView.wrap{{max-width:820px}}
- /* Scripts: the list on the left and the script on the right, both always showing */
- #scrView.wrap{{max-width:1240px}}
- #scrView .scols{{display:grid;grid-template-columns:380px minmax(0,1fr);gap:18px;align-items:start}}
- #scrView .scrL,#scrView.editing .scrL{{display:block}}
- #scrView .scrE{{display:block;position:sticky;top:20px}}
- #scrView .nv>.nvtop{{display:none}}
+ /* Scripts: a centred list of samples, then a page of its own for writing */
+ #scrView.wrap{{max-width:980px}}
+ #scrView #scrL .nvtop{{display:none}}
+ #scrView #scrList{{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ #scrView.writing.wrap{{padding-top:60px}}
+ #scrW .swtop{{background:none;position:static}}
+ #scrW .shead b,#scrW .shead .sm,#scrL>p.sm{{text-shadow:0 1px 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}}
+
 
  /* pop-up sheets open in the middle of the page instead of sliding up from the bottom */
  #ov{{padding-left:{SIDE}px}}
