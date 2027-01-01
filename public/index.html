@@ -66,6 +66,19 @@ h2{font-size:18px;line-height:1.2;margin:0 0 10px;font-weight:800}
 <style id="safe-area">/* draw the page under the phone's top bar so the theme fills it (no white strip) */body{padding-top:env(safe-area-inset-top,0px)}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9;pointer-events:none;opacity:0;transition:opacity .2s}body.scr::before{opacity:1}.tabs{top:env(safe-area-inset-top,0px)}.sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}.vw{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}</style>
 <script>addEventListener('scroll',()=>{const b=document.body;if(b)b.classList.toggle('scr',scrollY>8)},{passive:true})</script>
 <style id="scripts-style">
+.spills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.spill{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:800;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.spill.on{border-color:var(--co);box-shadow:0 0 0 1px var(--co)}.spill.snew{color:var(--co);border-style:dashed}.spill .sst{font-style:normal;font-size:10.5px;padding:2px 7px}
+.sst.v{background:rgba(255,120,80,.18);color:#ffb38a}
+.scnt{flex:none;font-size:12px;font-weight:800;color:var(--mut);padding:3px 9px;border-radius:99px;border:1px dashed var(--line)}.scnt.has{color:var(--co);border:1px solid var(--co);background:var(--coS)}
+.sfil{margin:2px 0 10px;flex-wrap:wrap}
+.sblank{text-align:center;margin:22px 8px;line-height:1.5}
+.scard.vir{display:flex;gap:12px;align-items:flex-start}.scard.vir .vi{flex:1;min-width:0}.scard.vir p{margin:3px 0 8px;font-size:15px;line-height:1.35}
+.sb2{align-items:center}.sb2 .grow{flex:1}.sb2 .chip{min-height:38px}.chip.vir.on{background:rgba(255,120,80,.18);color:#ffb38a;border-color:#ff9a6a}.chip.sdel{color:var(--rd)}
+.sico{display:inline-flex;align-items:center;gap:6px}
+.ssaved{margin:8px 2px 0}.sfrom{margin:-6px 0 12px;padding:8px 10px;border-radius:12px;background:rgba(255,120,80,.12)}
+.rlist{max-height:46vh;overflow:auto;margin-top:6px}
+
 #scrView .scrE{display:none}#scrView.editing .scrL{display:none}#scrView.editing .scrE{display:block}
 .srow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin:0 0 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer}
 .srow.on{border-color:var(--co);box-shadow:0 0 0 1px var(--co)}
@@ -664,9 +677,9 @@ h3{margin:0;font-size:18px;line-height:1.25;font-weight:800;overflow-wrap:anywhe
     <div class="scols">
       <div class="scrL">
         <h1>Scripts</h1>
-        <p class="sm mut">A hook, what to say and an ending for each sample. Drafts learn from your scripts, your ratings and your inspo.</p>
+        <p class="sm mut">Pick a sample and write as many scripts for it as you want. Everything saves as you type.</p>
         <div class="chips" id="scrTabs" style="margin:10px 0"></div>
-        <div class="sbar"><label class="sin"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input type="search" id="q-scr" placeholder="Search scripts…" aria-label="Search scripts" autocomplete="off"></label></div>
+        <div class="sbar" id="scrSearch"><label class="sin"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input type="search" id="q-scr" placeholder="Search your samples…" aria-label="Search scripts" autocomplete="off"></label></div>
         <div id="scrList"></div>
       </div>
       <div class="scrE" id="scrEd"></div>
@@ -893,7 +906,7 @@ function card(p){
     else bd=l<0?['r',`Overdue ${-l}d`]:l===0?['r','Due today']:[dcol(l),pl(l,'day')+' left'];
     if(s==='todo'&&p.arrived)sub.push(`post by ${nice(due(p))}${p.est?' (est.)':''}`);
     if(lv)sub.push(`last video ${lv===t?'today':nice(lv)}`);
-    const chips=`<div class="chips"><button class="chip ${p.ad?'on':''}" data-a="ad" aria-pressed="${!!p.ad}">Ad spend</button><button class="chip ${p.stats?'on':''}" data-a="stats" aria-pressed="${!!p.stats}">Good stats</button><button class="chip scrchip ${scrOf(p)?'on':''}" data-a="script">✎ ${scrOf(p)?'Script':'Write script'}</button></div>`;
+    const chips=`<div class="chips"><button class="chip ${p.ad?'on':''}" data-a="ad" aria-pressed="${!!p.ad}">Ad spend</button><button class="chip ${p.stats?'on':''}" data-a="stats" aria-pressed="${!!p.stats}">Good stats</button><button class="chip scrchip ${scrs(p).length?'on':''}" data-a="script">✎ ${scrs(p).length>1?scrs(p).length+' scripts':scrs(p).length?'Script':'Write script'}</button></div>`;
     body=`<div class="vrow"><span class="vl">Videos</span><div class="stepper"><button class="mn" data-a="minus" aria-label="Remove a video" ${(s==='posted'||s==='push')?(m<=1?'disabled':''):(m?'':'disabled')}>−</button><span class="vc"><b>${m}</b>${w?` / ${g}`:''}</span><button class="add" data-a="plus">+ Video</button></div></div>`
       +(w?`<div class="prog"><i style="width:${Math.min(100,100*m/g)}%"></i></div>`:'')+chips
       +(s==='posted'?`<button class="ghost wide" data-a="keep">Add to high priority</button>`:s==='push'?`<button class="ghost wide" data-a="fin">Remove from high priority</button>`:'');
@@ -1908,94 +1921,27 @@ const timer=setTimeout(fallback,10000);
 (async()=>{try{const ui=await use('ui');const b=$('#shareBtn');if(!ui||!ui.share)return;let st=null;
   const sh=await ui.share({at:b,change(s){st=s;b.hidden=!s}});
   b.addEventListener('click',()=>{if(st)sh.set({open:!st.open})})}catch(e){}})();
-/* ---------- Scripts: a hook, what to say and an ending for each sample, with drafts that learn ---------- */
-/* p.scr = {hook, body, end, st:'draft'|'ready'|'film', ai:{hook,body,end}, alts:[hooks], up, rate:'flop'|'ok'|'hit'}
-   S.hooks = [{t, at}]  saved hooks        S.inspo = [{id, at, note, img, sum}]  videos/notes that inspired her */
-let scrId=null, scrTab='scripts', scrQ='', scrBusy=new Set(), tpRaf=0;
-const SST={draft:['Draft','d'],ready:['Ready to film','r'],film:['Filmed','f'],done:['Posted','p']};
-const scrOf=p=>p&&p.scr&&(p.scr.hook||p.scr.body||p.scr.end)?p.scr:null;
-const scrSt=p=>{const s=scrOf(p);if(!s)return '';return made(p)>0?'done':(s.st||'draft')};
+/* ---------- Scripts: write and keep any number of scripts for each sample ---------- */
+/* p.scripts = [{id, hook, body, end, done, viral, at, up, from}]   S.hooks = [{t, at}] saved hooks
+   (older single scripts were kept in p.scr; they show up as that sample's first script)
+   The draft writer is switched off for now — Jet will teach it how he writes first (see scripts_v1_ai.js). */
+let scrPid=null, scrSid=null, scrTab='samples', scrF='all', scrQ='', scrDirty=false, tpRaf=0, scrT=0, scrT2=0, scrPick=null;
+const scrs=p=>{if(!p)return [];if(Array.isArray(p.scripts))return p.scripts;const o=p.scr;return o&&(o.hook||o.body||o.end)?[{id:'s0',hook:o.hook||'',body:o.body||'',end:o.end||'',done:o.st==='film',viral:o.rate==='hit',at:o.up||Date.now(),up:o.up||Date.now()}]:[]};
+const scrOf=p=>scrs(p)[0]||null;
 const scrTxt=s=>[s.hook,s.body,s.end].filter(Boolean).join('\n\n');
-const needScript=()=>live().filter(p=>sec(p)==='todo'&&!scrOf(p)).sort((a,b)=>left(a)-left(b));
-const haveScript=()=>live().filter(p=>scrOf(p)&&!['declined','expired'].includes(p.status)).sort((a,b)=>(b.scr.up||0)-(a.scr.up||0));
-const toRate=()=>live().filter(p=>scrOf(p)&&made(p)>0&&!p.scr.rate).slice(0,6);
-let scrT=0;
-function saveScr(id,patch,now){const p=P.get(id);if(!p)return;const q={...p,scr:{...(p.scr||{}),...patch,up:Date.now()}};P.set(id,q);clearTimeout(scrT);
-  const go=()=>{put(P.get(id),true)};if(now)go();else scrT=setTimeout(go,700)}
-
-function openScr(id){scrId=id||null;scrTab='scripts';showPage('scr');if(id){const p=P.get(id);if(p&&!scrOf(p)&&SM)draftScr(id)}}
-
-/* what the draft writer knows: the product, her own words, what worked, and the newest inspiration */
-function scrPrompt(p){
-  const mine=haveScript().filter(x=>x.id!==p.id&&(x.scr.st!=='draft'||x.scr.rate==='hit'||!x.scr.ai||scrTxt(x.scr)!==scrTxt(x.scr.ai))).slice(0,6);
-  const hits=live().filter(x=>scrOf(x)&&x.scr.rate==='hit').slice(0,8).map(x=>x.scr.hook).filter(Boolean);
-  const flops=live().filter(x=>scrOf(x)&&x.scr.rate==='flop').slice(0,6).map(x=>x.scr.hook).filter(Boolean);
-  const saved=(S.hooks||[]).slice(0,12).map(h=>h.t);
-  const insp=(S.inspo||[]).slice(0,10).map(i=>`- ${i.at?nice(i.at):''}: ${[i.sum,i.note].filter(Boolean).join(' — ')}`).filter(x=>x.length>6);
-  const L=[];
-  L.push(`You help a TikTok Shop creator write short scripts for product videos they film themselves.
-Write the way they'd actually talk to a friend on camera: casual, short lines, a little messy is fine. No salesy or AI-sounding phrases (never: "game-changer", "elevate", "must-have", "look no further", "in today's video", "let's dive in", "trust me"). Keep it honest: no medical claims, no promised results, no fake prices or discounts. About 15-30 seconds out loud.`);
-  L.push(`PRODUCT: ${p.name||p.title||''}${p.variant?`\nVariant: ${p.variant}`:''}${p.shop?`\nShop: ${p.shop}`:''}${p.earn?`\nThey earn about $${p.earn} per sale`:''}${p.notes?`\nTheir notes: ${p.notes}`:''}
-A photo of the product is attached if there is one — use what you can see (colour, packaging, texture).`);
-  if(mine.length)L.push(`HOW THEY TALK — their own recent scripts (match this voice, don't copy them):\n${mine.map(x=>'• '+scrTxt(x.scr).replace(/\n+/g,' / ').slice(0,420)).join('\n')}`);
-  if(hits.length)L.push(`HOOKS THAT DID WELL FOR THEM (lean toward these styles):\n${hits.map(h=>'• '+h).join('\n')}`);
-  if(flops.length)L.push(`HOOKS THAT FLOPPED (avoid these styles):\n${flops.map(h=>'• '+h).join('\n')}`);
-  if(saved.length)L.push(`HOOKS THEY SAVED BECAUSE THEY LIKE THEM:\n${saved.map(h=>'• '+h).join('\n')}`);
-  if(insp.length)L.push(`WHAT'S WORKING RIGHT NOW — videos they saw lately, newest first (borrow the idea or format, never the exact words; newer ones matter more):\n${insp.join('\n')}`);
-  L.push(`Hook ideas that often work on TikTok: "POV: …", "I didn't expect…", "stop scrolling if…", a problem then the fix, before/after, "3 reasons…", a reaction, comparing it to something pricier.
-Reply with JSON only: {"hooks":["three different hooks, each under 15 words, each a different style"],"body":"what to say, 3-6 short lines separated by \\n","end":"one short natural ending that points to the orange cart / TikTok Shop"}`);
-  return L.join('\n\n');
-}
-async function prodImg(p){try{if(!p.imgId)return null;const r=await fetch('/_blob/'+encodeURIComponent(p.imgId));return r.ok?await r.blob():null}catch(e){return null}}
-async function aiJSON(prompt,images,temperature){
-  if(!SM)throw new Error('none');
-  if(typeof SM.json==='function')return await SM.json(prompt,{images:images||[],temperature});
-  const r=await SM(prompt,{images:images||[]});const m=String(r&&r.text||'').match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null;
-}
-async function draftScr(id){
-  const p=P.get(id);if(!p||scrBusy.has(id))return;
-  if(!SM){toast('Drafts aren’t available here — type your own below');return}
-  scrBusy.add(id);renderScr();
-  try{
-    const im=await prodImg(p);
-    let j=null;for(let n=0;n<2&&!j;n++){try{j=await aiJSON(scrPrompt(p),im?[im]:[],.9)}catch(e){if(e&&e.code==='rate_limited'&&n===0){await wait(6000);continue}throw e}}
-    if(!j||!(j.body||j.hooks))throw new Error('empty');
-    const hooks=(Array.isArray(j.hooks)?j.hooks:[j.hook]).map(st0).filter(Boolean).slice(0,3);
-    const d={hook:hooks[0]||'',body:st0(j.body),end:st0(j.end)};
-    const cur=P.get(id),had=scrOf(cur);
-    saveScr(id,{...d,ai:d,alts:hooks,st:had&&had.st||'draft'},true);
-    toast(had?'New draft written — your old one was replaced':'Draft written — change anything you want',had?undoTo(cur):null);
-  }catch(e){toast(e&&e.code==='rate_limited'?'Free draft limit reached for now — try again in a minute':'Couldn’t write a draft right now — try again, or type your own')}
-  finally{scrBusy.delete(id);renderScr()}
-}
-
-/* inspiration: a screenshot, a screen recording or a note. A recording is turned into 4 still frames. */
-async function vidFrames(file){
-  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=URL.createObjectURL(file);
-  await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=j;setTimeout(j,8000)});
-  const W=360,H=Math.round(360*(v.videoHeight||16)/(v.videoWidth||9)),c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');
-  const at=[.08,.3,.55,.8];
-  for(let i=0;i<4;i++){v.currentTime=(v.duration||4)*at[i];await new Promise(r=>{v.onseeked=r;setTimeout(r,2500)});g.drawImage(v,(i%2)*W,(i>>1)*H,W,H)}
-  URL.revokeObjectURL(v.src);return toBlob(c,.8);
-}
-async function shrink(file){const img=await loadImg(file),k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));return toBlob(cut(img,0,0,img.naturalWidth,img.naturalHeight,Math.round(img.naturalWidth*k),Math.round(img.naturalHeight*k)),.8)}
-async function addInspo(file,note){
-  const it={id:uid(),at:today(),note:st0(note),img:'',sum:''};
-  toast('Saving your inspo…');
-  try{
-    let b=null;if(file)b=/^video\//.test(file.type)?await vidFrames(file):await shrink(file);
-    if(b)it.img=await up(b);
-    if(SM&&(b||it.note)){try{const j=await aiJSON(`This is ${b?'a screenshot or 4 still frames from a TikTok video':'a note about a TikTok video'} that a TikTok Shop creator found inspiring.${it.note?` Her note: "${it.note}".`:''}
-In one or two short sentences, say what the hook was (quote any on-screen text) and the format or trick that made it work, so she can use the idea for her own product videos. Reply with JSON only: {"summary":"..."}`,b?[b]:[],.3);if(j&&j.summary)it.sum=st0(j.summary).slice(0,300)}catch(e){}}
-  }catch(e){}
-  if(!it.img&&!it.note&&!it.sum){toast('Couldn’t read that file — try a screenshot instead');return}
-  S.inspo=[it,...(S.inspo||[])].slice(0,60);putS();toast('Inspo saved · new drafts will use it');renderScr();
-}
-function saveHook(t){t=st0(t);if(!t)return;if((S.hooks||[]).some(h=>h.t===t)){toast('Already in Saved hooks');return}S.hooks=[{t,at:today()},...(S.hooks||[])].slice(0,80);putS();toast('Hook saved · you’ll find it under Saved hooks')}
+const scrHas=s=>!!(s&&(st0(s.hook)||st0(s.body)||st0(s.end)));
+const scrStatus=s=>s.viral?['Viral 🔥','v']:s.done?['Done','p']:['Draft','d'];
+function writeScrs(pid,list,now){const p=P.get(pid);if(!p)return;const q={...p,scripts:list};delete q.scr;P.set(pid,q);clearTimeout(scrT);
+  const go=()=>{put(P.get(pid),true);scrDirty=false};if(now)go();else{scrDirty=true;scrT=setTimeout(go,800)}}
+function patchScr(pid,sid,patch,now){const p=P.get(pid);if(!p)return;writeScrs(pid,scrs(p).map(s=>s.id===sid?{...s,...patch,up:Date.now()}:s),now)}
+function newScr(pid,from){const p=P.get(pid);if(!p)return null;const s={id:uid(),hook:from?from.hook:'',body:from?from.body:'',end:from?from.end:'',done:false,viral:false,at:Date.now(),up:Date.now(),from:from?from.id:''};
+  writeScrs(pid,[...scrs(p),s],true);return s.id}
+function openScr(pid){scrTab='samples';scrPid=pid||null;const p=pid&&P.get(pid);scrSid=p?(scrs(p).slice(-1)[0]||{}).id||newScr(pid):null;showPage('scr');focusHook()}
+const focusHook=()=>setTimeout(()=>{const t=$('#scrEd [data-sk=hook]');if(t&&!t.value)t.focus()},60);
 
 /* ---------- teleprompter ---------- */
-function teleprompt(p){
-  const s=scrOf(p);if(!s)return;const o=$('#tp');
+function teleprompt(s){
+  if(!scrHas(s))return;const o=$('#tp');
   o.querySelector('.tpt').innerHTML=[s.hook&&`<p class="tph">${esc(s.hook)}</p>`,...(s.body||'').split('\n').filter(Boolean).map(l=>`<p>${esc(l)}</p>`),s.end&&`<p class="tpe">${esc(s.end)}</p>`].filter(Boolean).join('');
   o.hidden=false;const box=o.querySelector('.tps');box.scrollTop=0;let on=false,last=0,sp=+(S.tpSpeed||40);
   const spd=o.querySelector('[data-tp=sp]');spd.value=sp;
@@ -2004,80 +1950,106 @@ function teleprompt(p){
   const play=o.querySelector('[data-tp=play]');const set=v=>{on=v;play.textContent=on?'❚❚ Pause':'▶ Start'};set(false);
   o.onclick=e=>{const b=e.target.closest('[data-tp]');if(!b){if(e.target.closest('.tps'))set(!on);return}
     if(b.dataset.tp==='play')set(!on);else if(b.dataset.tp==='x'){cancelAnimationFrame(tpRaf);o.hidden=true}};
-  spd.oninput=()=>{sp=+spd.value;S.tpSpeed=sp;clearTimeout(scrT);scrT=setTimeout(()=>putS(),800)};
+  spd.oninput=()=>{sp=+spd.value;S.tpSpeed=sp;clearTimeout(scrT2);scrT2=setTimeout(()=>putS(),800)};
 }
+function saveHook(t){t=st0(t);if(!t)return;if((S.hooks||[]).some(h=>h.t===t)){toast('Already in Saved hooks');return}S.hooks=[{t,at:today()},...(S.hooks||[])].slice(0,80);putS();toast('Hook saved · find it under Saved hooks')}
 
 /* ---------- the Scripts page ---------- */
+const STAR='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.7 6.6 19.7l1.2-6L3.3 9.5l6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const scrThumb=p=>th(p,'sth');
-function scrRow(p,on){const s=scrOf(p),st=scrSt(p),b=scrBusy.has(p.id);
-  return `<button type="button" class="srow${on?' on':''}" data-s="open" data-sid="${esc(p.id)}">${scrThumb(p)}<span class="si"><b>${esc(p.name)}</b><span class="sm mut">${b?'Writing a draft…':s?esc(s.hook||s.body).slice(0,80):sec(p)==='todo'?`${pl(Math.max(0,left(p)),'day')} left · no script yet`:'No script yet'}</span></span>${st?`<span class="sst ${SST[st][1]}">${SST[st][0]}</span>`:''}</button>`}
-function scrList(){
-  const q=norm(scrQ),m=p=>!q||norm(p.name+' '+(p.shop||'')+' '+(p.scr?scrTxt(p.scr):'')).includes(q);
-  if(scrTab==='inspo'){const L=S.inspo||[];
-    return `<div class="scard"><p class="sm mut" style="margin:0 0 10px">Saw a video that’s blowing up? Add a screenshot, a screen recording or a quick note. New drafts lean on your newest inspo, so they keep up with what’s working.</p><button type="button" class="pri wide" data-s="inspo">+ Add inspo</button></div>`
-      +(L.length?L.map(i=>`<div class="scard insp">${i.img?`<img src="/_blob/${encodeURIComponent(i.img)}" alt="">`:''}<div><span class="sm mut">${nice(i.at)}</span>${i.note?`<p><b>${esc(i.note)}</b></p>`:''}${i.sum?`<p class="sm">${esc(i.sum)}</p>`:''}</div><button type="button" class="tiny" data-s="delinsp" data-iid="${esc(i.id)}" aria-label="Delete this inspo">✕</button></div>`).join(''):`<p class="sm mut" style="text-align:center;margin:18px 0">No inspo yet.</p>`)}
-  if(scrTab==='hooks'){const L=S.hooks||[];
-    return L.length?L.map((h,i)=>`<div class="scard hk"><p>${esc(h.t)}</p><div class="row"><button type="button" class="tiny" data-s="copyhook" data-i="${i}">Copy</button><button type="button" class="tiny" data-s="delhook" data-i="${i}">Delete</button></div></div>`).join(''):`<p class="sm mut" style="text-align:center;margin:18px 0">Tap ☆ Save hook on a script to keep a hook you love.</p>`}
-  const need=needScript().filter(m),have=haveScript().filter(m),rate=toRate();
-  let h='';
-  if(rate.length&&!q)h+=`<div class="scard rate"><b>How did these do?</b><p class="sm mut" style="margin:2px 0 8px">One tap each — it teaches your drafts what works for you.</p>${rate.map(p=>`<div class="rrow"><span>${esc(p.name)}</span><div class="rbt">${[['flop','Flopped'],['ok','Okay'],['hit','Hit 🔥']].map(([k,t])=>`<button type="button" data-s="rate" data-sid="${esc(p.id)}" data-r="${k}">${t}</button>`).join('')}</div></div>`).join('')}</div>`;
-  if(need.length)h+=`<h3 class="slab">Samples to script · ${need.length}</h3>${need.slice(0,30).map(p=>scrRow(p,p.id===scrId)).join('')}`;
-  if(have.length)h+=`<h3 class="slab">Your scripts · ${have.length}</h3>${have.map(p=>scrRow(p,p.id===scrId)).join('')}`;
-  if(!need.length&&!have.length)h+=`<p class="sm mut" style="text-align:center;margin:18px 0">${q?'Nothing matches.':'Samples you need to post show up here, ready for a script.'}</p>`;
-  return h;
+const lastUp=p=>scrs(p).reduce((m,s)=>Math.max(m,s.up||0),0);
+const viralAll=()=>{const out=[];for(const p of live())for(const s of scrs(p))if(s.viral)out.push([p,s]);return out.sort((a,b)=>b[1].up-a[1].up)};
+function samplesFor(q,f){
+  q=norm(q);const rank=p=>{const s=sec(p);return s==='todo'?0:s==='push'?1:p.status==='way'?2:s==='posted'?3:4};
+  return live().filter(p=>!['declined','expired'].includes(p.status))
+    .filter(p=>!q||norm([p.name,p.shop,p.variant,...scrs(p).map(scrTxt)].join(' ')).includes(q))
+    .filter(p=>f==='all'||(f==='todo'&&sec(p)==='todo')||(f==='has'&&scrs(p).length)||(f==='none'&&!scrs(p).length))
+    .sort((a,b)=>(f==='has'?lastUp(b)-lastUp(a):0)||rank(a)-rank(b)||(rank(a)===0?left(a)-left(b):0)||lastUp(b)-lastUp(a));
 }
-function scrEditor(p){
-  if(!p)return `<div class="sempty"><b>Pick a sample</b><p class="sm mut">Tap any sample to write its script. New ones get a first draft written for you.</p></div>`;
-  const s=p.scr||{},st=scrSt(p)||'draft',b=scrBusy.has(p.id),alts=(s.alts||[]).filter(a=>a&&a!==s.hook);
-  const ta=(k,l,ph,rows)=>`<label class="f sf"><span>${l}</span><textarea data-sk="${k}" rows="${rows}" placeholder="${ph}">${esc(s[k]||'')}</textarea></label>`;
+function sampleRow(p,on,mode){const L=scrs(p),v=L.some(s=>s.viral),n=L.length;
+  const info=sec(p)==='todo'?`${pl(Math.max(0,left(p)),'day')} left`:p.status==='way'?'On the way':p.status==='pending'?'Waiting approval':sec(p)==='posted'?'Posted':sec(p)==='push'?'High priority':'';
+  return `<button type="button" class="srow${on?' on':''}" data-s="${mode||'pick'}" data-pid="${esc(p.id)}">${scrThumb(p)}<span class="si"><b>${esc(p.name)}</b><span class="sm mut">${[p.variant,info].filter(Boolean).map(esc).join(' · ')}</span></span><span class="scnt${n?' has':''}">${n?pl(n,'script'):'+ Script'}${v?' 🔥':''}</span></button>`}
+function scrLeft(){
+  if(scrTab==='viral'){const L=viralAll();
+    return L.length?L.map(([p,s])=>`<div class="scard vir">${scrThumb(p)}<div class="vi"><span class="sm mut">${esc(p.name)}</span><p><b>${esc(s.hook||(s.body||'').split('\n')[0]||'(no hook)')}</b></p><div class="row"><button type="button" class="tiny" data-s="open" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">Open</button><button type="button" class="tiny" data-s="reuse" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">Reuse it</button></div></div></div>`).join('')
+      :`<p class="sm mut sblank">When a script works, open it and tap <b>Mark as viral 🔥</b>. It shows up here so you can reuse it for the same product or a different one.</p>`}
+  if(scrTab==='hooks'){const L=S.hooks||[];
+    return L.length?L.map((h,i)=>`<div class="scard hk"><p>${esc(h.t)}</p><div class="row"><button type="button" class="tiny" data-s="copyhook" data-i="${i}">Copy</button><button type="button" class="tiny" data-s="usehook" data-i="${i}" ${scrSid?'':'disabled'}>Use in open script</button><button type="button" class="tiny" data-s="delhook" data-i="${i}">Delete</button></div></div>`).join('')
+      :`<p class="sm mut sblank">Tap <b>Save hook</b> on any script to keep a hook you love. They wait here to reuse.</p>`}
+  const L=samplesFor(scrQ,scrF);
+  return `<div class="chips sfil">${[['all','All'],['todo','To post'],['has','Has scripts'],['none','No script yet']].map(([k,t])=>`<button type="button" class="chip ${scrF===k?'on':''}" data-s="filt" data-f="${k}">${t}</button>`).join('')}</div>`
+    +(L.length?L.slice(0,200).map(p=>sampleRow(p,p.id===scrPid)).join(''):`<p class="sm mut sblank">${scrQ?'No samples match.':'No samples here.'}</p>`);
+}
+function scrRight(){
+  const p=scrPid&&P.get(scrPid);
+  if(!p)return `<div class="sempty"><b>Pick a sample</b><p class="sm mut">Search or tap any sample. Every script you write is saved to that sample, and a sample can have as many scripts as you want.</p></div>`;
+  const L=scrs(p),s=L.find(x=>x.id===scrSid)||null;
+  const pills=L.map((x,i)=>{const[t,c]=scrStatus(x);return `<button type="button" class="spill${x.id===scrSid?' on':''}" data-s="sel" data-sid="${esc(x.id)}">Script ${i+1}<i class="sst ${c}">${t}</i></button>`}).join('')+`<button type="button" class="spill snew" data-s="new">+ New script</button>`;
+  let ed='';
+  if(s){const ta=(k,l,ph,rows)=>`<label class="f sf"><span>${l}</span><textarea data-sk="${k}" rows="${rows}" placeholder="${ph}">${esc(s[k]||'')}</textarea></label>`,has=scrHas(s);
+    ed=`${s.from?`<p class="sm mut sfrom">Reused from a viral script — change anything you want.</p>`:''}
+    ${ta('hook','Hook · first 3 seconds','What grabs them right away',2)}
+    ${ta('body','What to say','A few short lines, the way you’d say it',7)}
+    ${ta('end','Ending','e.g. it’s in the orange cart if you want it',2)}
+    <div class="sbtns"><button type="button" class="pri" data-s="save">Save</button><button type="button" class="ghost" data-s="tp" ${has?'':'disabled'}>▶ Read it</button><button type="button" class="ghost" data-s="copy" ${has?'':'disabled'}>Copy</button><button type="button" class="ghost sico" data-s="savehook" ${st0(s.hook)?'':'disabled'}>${STAR}Save hook</button></div>
+    <div class="sbtns sb2"><button type="button" class="chip ${s.done?'on':''}" data-s="done">${s.done?'✓ Done':'Mark as done'}</button><button type="button" class="chip vir ${s.viral?'on':''}" data-s="viral">${s.viral?'Viral 🔥':'Mark as viral 🔥'}</button>${s.viral?`<button type="button" class="chip" data-s="reuse" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">Reuse it</button>`:''}<span class="grow"></span><button type="button" class="chip sdel" data-s="del">Delete</button></div>
+    <p class="sm mut ssaved" id="scrSaved">${scrDirty?'Saving…':'Saved'}</p>`}
+  else ed=`<div class="sempty"><p class="sm mut">${L.length?'Pick a script above, or start a new one.':'No scripts for this sample yet.'}</p><button type="button" class="pri" data-s="new">+ Write a script</button></div>`;
   return `<div class="shead">${scrThumb(p)}<div><b>${esc(p.name)}</b><span class="sm mut">${[p.variant,sec(p)==='todo'&&p.arrived?`post by ${nice(due(p))}`:''].filter(Boolean).map(esc).join(' · ')}</span></div></div>
-  ${b?`<div class="sbusy">✨ Writing a draft from the product, your past scripts and your newest inspo…</div>`:''}
-  ${ta('hook','Hook · first 3 seconds','What grabs them right away',2)}
-  ${alts.length?`<div class="salts"><span class="sm mut">Other hooks — tap to use:</span>${alts.map((a,i)=>`<button type="button" class="chip" data-s="alt" data-i="${i}">${esc(a)}</button>`).join('')}</div>`:''}
-  ${ta('body','What to say','A few short lines — talk like you would to a friend',6)}
-  ${ta('end','Ending','e.g. it’s in the orange cart if you want it',2)}
-  <div class="sbtns"><button type="button" class="pri" data-s="tp" ${scrOf(p)?'':'disabled'}>▶ Read it</button><button type="button" class="ghost" data-s="draft" ${b?'disabled':''}>✨ ${scrOf(p)?'New draft':'Write a draft'}</button><button type="button" class="ghost" data-s="copy" ${scrOf(p)?'':'disabled'}>Copy</button><button type="button" class="ghost" data-s="savehook" ${s.hook?'':'disabled'}>☆ Save hook</button></div>
-  <div class="sstat"><span class="sm mut">Status</span>${made(p)>0?`<span class="sst p">Posted</span>`:['draft','ready','film'].map(k=>`<button type="button" class="chip ${st===k?'on':''}" data-s="st" data-st="${k}">${SST[k][0]}</button>`).join('')}</div>
-  ${made(p)>0?`<div class="sstat"><span class="sm mut">How did it do?</span>${[['flop','Flopped'],['ok','Okay'],['hit','Hit 🔥']].map(([k,t])=>`<button type="button" class="chip ${s.rate===k?'on':''}" data-s="rate" data-sid="${esc(p.id)}" data-r="${k}">${t}</button>`).join('')}</div>`:''}`;
+    <div class="spills">${pills}</div>${ed}`;
 }
 function renderScr(){
   const v=$('#scrView');if(!v||v.hidden)return;
-  const p=scrId?P.get(scrId):null;
-  $('#scrTabs').innerHTML=[['scripts','Scripts'],['inspo','Inspo'+((S.inspo||[]).length?' · '+S.inspo.length:'')],['hooks','Saved hooks'+((S.hooks||[]).length?' · '+S.hooks.length:'')]].map(([k,t])=>`<button type="button" class="chip ${scrTab===k?'on':''}" data-s="tab" data-t2="${k}">${t}</button>`).join('');
-  $('#scrList').innerHTML=scrList();
-  const ed=$('#scrEd'),f=document.activeElement,keep=f&&ed.contains(f)&&f.dataset.sk?[f.dataset.sk,f.selectionStart,f.selectionEnd]:null;
-  if(!keep||ed.dataset.for!==(scrId||''))ed.innerHTML=scrEditor(p);else{/* typing: leave the boxes alone, refresh the rest */const tmp=document.createElement('div');tmp.innerHTML=scrEditor(p);ed.querySelectorAll('.sbtns,.sstat,.sbusy').forEach(n=>n.remove());tmp.querySelectorAll('.sbtns,.sstat').forEach(n=>ed.appendChild(n))}
-  ed.dataset.for=scrId||'';
-  v.classList.toggle('editing',!!p);
-  $('#scrBack').textContent=p?'‹ Scripts':'‹ Back';
+  const nv=viralAll().length,nh=(S.hooks||[]).length;
+  $('#scrTabs').innerHTML=[['samples','Samples'],['viral','Viral scripts'+(nv?' · '+nv:'')],['hooks','Saved hooks'+(nh?' · '+nh:'')]].map(([k,t])=>`<button type="button" class="chip ${scrTab===k?'on':''}" data-s="tab" data-t2="${k}">${t}</button>`).join('');
+  $('#scrSearch').hidden=scrTab!=='samples';
+  if(!(document.activeElement&&document.activeElement.id==='q-scr'))$('#q-scr').value=scrQ;
+  $('#scrList').innerHTML=scrLeft();
+  const ed=$('#scrEd'),f=document.activeElement,typing=f&&ed.contains(f)&&f.dataset.sk,key=(scrPid||'')+'/'+(scrSid||'');
+  if(typing&&ed.dataset.for===key){const tmp=document.createElement('div');tmp.innerHTML=scrRight();
+    for(const sel of ['.spills','.sbtns:not(.sb2)','.sb2','.ssaved']){const x=ed.querySelector(sel),y=tmp.querySelector(sel);if(x&&y)x.replaceWith(y)}}
+  else ed.innerHTML=scrRight();
+  ed.dataset.for=key;
+  v.classList.toggle('editing',!!scrPid);
+  $('#scrBack').textContent=scrPid?'‹ All samples':'‹ Back';
 }
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.sk&&scrId)saveScr(scrId,{[t.dataset.sk]:t.value})});
-document.addEventListener('input',e=>{if(e.target.id==='q-scr'){scrQ=e.target.value;$('#scrList').innerHTML=scrList()}});
+const scrCur=()=>{const p=scrPid&&P.get(scrPid);return p?scrs(p).find(s=>s.id===scrSid)||null:null};
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.sk&&scrPid&&scrSid){patchScr(scrPid,scrSid,{[t.dataset.sk]:t.value});const sv=$('#scrSaved');if(sv)sv.textContent='Saving…';clearTimeout(scrT2);scrT2=setTimeout(()=>{const sv=$('#scrSaved');if(sv)sv.textContent='Saved'},1000)}
+  if(t.id==='q-scr'){scrQ=t.value;$('#scrList').innerHTML=scrLeft()}});
+function reuse(pid,sid){const p=P.get(pid),s=p&&scrs(p).find(x=>x.id===sid);if(!s)return;scrPick={s};
+  const rows=q=>samplesFor(q,'all').filter(x=>x.id!==pid).slice(0,40).map(x=>sampleRow(x,false,'rto')).join('')||'<p class="sm mut">No samples match.</p>';
+  const o=$('#scrOv');o.innerHTML=`<div class="sheet" role="dialog" aria-label="Reuse this script"><h2>Reuse this script</h2><p class="sm mut" style="margin-top:-8px">It makes a copy you can change. The viral one stays as it is.</p>
+    <button type="button" class="pri wide" data-s="rsame" data-pid="${esc(pid)}">For the same product</button>
+    <label class="f" style="margin-top:16px"><span>Or pick a different product</span><input type="search" id="rq" placeholder="Search your samples…" autocomplete="off"></label>
+    <div id="rlist" class="rlist">${rows('')}</div>
+    <div class="row" style="margin-top:12px"><button type="button" class="ghost" data-s="ix">Cancel</button></div></div>`;o.hidden=false;
+  $('#rq').addEventListener('input',e=>{$('#rlist').innerHTML=rows(e.target.value)})}
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s,p=scrId?P.get(scrId):null;
+  const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s,cur=scrCur(),top=()=>{if(window.innerWidth<1000)window.scrollTo({top:0,behavior:'instant'})};
   if(a==='tab'){scrTab=b.dataset.t2;renderScr()}
-  else if(a==='open'){scrId=b.dataset.sid;scrTab='scripts';renderScr();const q=P.get(scrId);if(q&&!scrOf(q)&&SM)draftScr(scrId);if(window.innerWidth<1000)window.scrollTo({top:0,behavior:'instant'})}
-  else if(a==='draft'&&p)draftScr(p.id);
-  else if(a==='alt'&&p){const alts=(p.scr.alts||[]).filter(x=>x&&x!==p.scr.hook),pick=alts[+b.dataset.i];if(pick){saveScr(p.id,{hook:pick},true);renderScr()}}
-  else if(a==='tp'&&p)teleprompt(P.get(p.id));
-  else if(a==='copy'&&p){const t=scrTxt(P.get(p.id).scr);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Script copied'),()=>toast('Couldn’t copy — press and hold the text to copy it'))}
-  else if(a==='savehook'&&p)saveHook(P.get(p.id).scr.hook);
-  else if(a==='st'&&p){saveScr(p.id,{st:b.dataset.st},true);renderScr()}
-  else if(a==='rate'){const id=b.dataset.sid,q=P.get(id);if(q&&q.scr){saveScr(id,{rate:b.dataset.r},true);toast(b.dataset.r==='hit'?'Nice! Drafts will lean toward hooks like that':b.dataset.r==='flop'?'Got it — drafts will steer away from that style':'Thanks — noted');renderScr()}}
-  else if(a==='inspo')openInspo();
-  else if(a==='delinsp'){S.inspo=(S.inspo||[]).filter(i=>i.id!==b.dataset.iid);putS();renderScr()}
+  else if(a==='filt'){scrF=b.dataset.f;renderScr()}
+  else if(a==='pick'){scrPid=b.dataset.pid;const L=scrs(P.get(scrPid));scrSid=(L.slice(-1)[0]||{}).id||null;renderScr();top()}
+  else if(a==='open'){scrTab='samples';scrPid=b.dataset.pid;scrSid=b.dataset.sid;renderScr();top()}
+  else if(a==='sel'){scrSid=b.dataset.sid;renderScr()}
+  else if(a==='new'&&scrPid){scrSid=newScr(scrPid);renderScr();focusHook()}
+  else if(a==='save'&&cur){clearTimeout(scrT);put(P.get(scrPid),true);scrDirty=false;toast('Script saved ✓');renderScr()}
+  else if(a==='tp'&&cur)teleprompt(cur);
+  else if(a==='copy'&&cur){const t=scrTxt(cur);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Script copied'),()=>toast('Couldn’t copy — press and hold the text to copy it'))}
+  else if(a==='savehook'&&cur)saveHook(cur.hook);
+  else if(a==='done'&&cur){patchScr(scrPid,scrSid,{done:!cur.done},true);toast(cur.done?'Back to draft':'Marked as done ✓');renderScr()}
+  else if(a==='viral'&&cur){patchScr(scrPid,scrSid,{viral:!cur.viral,done:cur.done||!cur.viral},true);toast(cur.viral?'No longer marked viral':'Marked as viral 🔥 · find it under Viral scripts');renderScr()}
+  else if(a==='del'&&cur){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to delete';return}
+    const p=P.get(scrPid),prev=JSON.parse(JSON.stringify(p)),rest=scrs(p).filter(s=>s.id!==scrSid);writeScrs(scrPid,rest,true);scrSid=(rest.slice(-1)[0]||{}).id||null;toast('Script deleted',()=>{put(prev,true);renderScr()});renderScr()}
+  else if(a==='reuse')reuse(b.dataset.pid,b.dataset.sid);
+  else if(a==='rsame'||a==='rto'){const pid=b.dataset.pid,src=scrPick&&scrPick.s;if(!src)return;$('#scrOv').hidden=true;scrTab='samples';scrPid=pid;scrSid=newScr(pid,src);toast('Copied — change anything you want');renderScr();top()}
+  else if(a==='ix')$('#scrOv').hidden=true;
   else if(a==='copyhook'){const h=(S.hooks||[])[+b.dataset.i];if(h&&navigator.clipboard)navigator.clipboard.writeText(h.t).then(()=>toast('Hook copied'))}
+  else if(a==='usehook'&&cur){const h=(S.hooks||[])[+b.dataset.i];if(h){patchScr(scrPid,scrSid,{hook:h.t},true);scrTab='samples';toast('Hook added to the open script');renderScr()}}
   else if(a==='delhook'){S.hooks=(S.hooks||[]).filter((_,i)=>i!==+b.dataset.i);putS();renderScr()}
-  else if(a==='ix'){$('#scrOv').hidden=true}
-  else if(a==='isave'){const f=$('#iFile').files[0],n=$('#iNote').value;if(!f&&!st0(n)){toast('Add a screenshot, a recording or a note first');return}$('#scrOv').hidden=true;addInspo(f,n)}
 });
-function openInspo(){const o=$('#scrOv');o.innerHTML=`<div class="sheet" role="dialog" aria-label="Add inspo"><h2>Add inspo</h2>
-  <label class="f"><span>Screenshot or screen recording (optional)</span><input type="file" id="iFile" accept="image/*,video/*"></label>
-  <label class="f"><span>What did you like about it? (optional)</span><textarea id="iNote" rows="3" placeholder="e.g. she held it next to the expensive one and said ‘this is the $12 version’"></textarea></label>
-  <p class="sm mut">It reads what’s on screen and saves the idea, not the video. New drafts use your newest inspo first.</p>
-  <div class="row"><button type="button" class="ghost" data-s="ix">Cancel</button><button type="button" class="pri" data-s="isave">Save inspo</button></div></div>`;o.hidden=false}
 $('#scrOv').addEventListener('click',e=>{if(e.target.id==='scrOv')$('#scrOv').hidden=true});
-$('#scrBack').addEventListener('click',()=>{if(scrId&&window.innerWidth<1000){scrId=null;renderScr();return}showPage('home')});
+$('#scrBack').addEventListener('click',()=>{if(scrPid&&window.innerWidth<1000){scrPid=null;scrSid=null;renderScr();return}showPage('home')});
 
 }
 </script>
