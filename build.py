@@ -3,6 +3,7 @@ Run: python3 build.py   (after changing the app, run it again and push)."""
 import re, sys, pathlib
 from desk_night import stars_svg, build_css
 NIGHT_CSS = build_css()
+from desk_layout import CSS as LAYOUT_CSS
 SRC = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '../tracker/index.html')
 h = SRC.read_text()
 THEMES = {'d33c4d741a1af96cd408582e5beeff39': 'night', 'fe252caa366220aaa0b46182b9cf1852': 'spring',
@@ -30,11 +31,13 @@ head = ('<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon" hr
         '.stbar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.stbar i{display:block;height:100%;width:0;'
         'background:linear-gradient(90deg,#7f9cff,#e08cff);transition:width .3s}</style>\n')
 h = h.replace('</title>', '</title>\n' + head + '<style id="st-desk-night">' + NIGHT_CSS + '</style>\n', 1)
+assert h.count('</head>') == 1
+h = h.replace('</head>', '<style id="st-desk-layout">' + LAYOUT_CSS + '</style>\n</head>', 1)
 assert h.count('<body>') == 1
 h = h.replace('<body>', '<body>\n' + stars_svg(), 1)
 i = h.rindex('<script>'); k = h.rindex('</script>')
 app = h[i + 8:k]
 assert 'const use=n=>window.claude' in app
-h = h[:i] + '<script type="text/plain" id="stApp">' + app.replace('</script', '<\\/script') + '</script>\n<script src="/st-shim.js"></script>' + h[k + 9:]
+h = h[:i] + '<script type="text/plain" id="stApp">' + app.replace('</script', '<\\/script') + '</script>\n<script src="/st-shim.js"></script>\n<script src="/st-desk.js"></script>' + h[k + 9:]
 out = pathlib.Path('public/index.html'); out.write_text(h)
 print('built', out, len(h))

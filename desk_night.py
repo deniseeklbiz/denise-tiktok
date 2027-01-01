@@ -77,7 +77,7 @@ SHARED = ('#stWide .stSky{position:absolute;top:0;left:0;width:100%;height:38%;z
        'body[data-anim=off] #stWide .tw,body[data-anim=off] #stStars .tw{animation:none}'
        '@media (prefers-reduced-motion:reduce){#stWide .tw,#stStars .tw{animation:none}}')
 
-def court_css(c, sel, ratio, bg, hide, pic, stars=True, top='5,8,25', top_a=.35, extra='', shift=0, sky=None, raw=''):
+def court_css(c, sel, ratio, bg, hide, pic, stars=True, top='5,8,25', top_a=.35, extra='', shift=0, sky=None, raw='', banner='35%'):
     hb = ','.join(f'html body{sel} {x}' for x in hide.split(','))
     return ((f'html{sel}{{background:{bg}!important}}' if bg else '') + f'html{sel} body{{background:transparent!important}}'
             f'{hb}{{display:none!important}}'
@@ -89,6 +89,8 @@ def court_css(c, sel, ratio, bg, hide, pic, stars=True, top='5,8,25', top_a=.35,
             + f'-webkit-mask-image:{FADE};mask-image:{FADE}}}'
             f'html body{sel} #stWide::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba({top},{top_a}),rgba({top},0) 22%)}}'
             + ''.join(f'html body{sel} {r}}}' for r in extra.split('}') if r) + raw
+            # website layout (wider screens): the picture becomes a banner, so just fill it
+            + f'@media (min-width:1000px){{html body{sel} #stWide{{background:url(/theme/{pic}) center {banner}/cover no-repeat!important}}}}'
             + (f'html body{sel} #stStars{{display:block;position:fixed;inset:0;z-index:-2;pointer-events:none}}' if stars
                else f'html body{sel} #stWide .stSky{{display:none}}'))
 
