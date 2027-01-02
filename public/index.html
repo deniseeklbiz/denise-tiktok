@@ -726,20 +726,6 @@ h3{margin:0;font-size:18px;line-height:1.25;font-weight:800;overflow-wrap:anywhe
     </div>
   </div>
 </div>
-<div class="wrap" id="aiView" hidden>
-  <div class="nv">
-    <div id="aiL">
-      <div class="nvtop"><button class="back" id="aiBack">‹ Back</button><button class="ghost menubtn" data-menu aria-label="Menu" aria-controls="menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
-      <h1>AI scripts</h1>
-      <p class="sm mut">Pick a script you like and it writes a new version. Tell it what you liked and didn’t — it keeps those notes and gets better every time.</p>
-      <div id="aiList"></div>
-    </div>
-    <div id="aiW" hidden>
-      <div class="swtop"><button class="back" id="aiX">‹ All AI scripts</button><span class="sm mut ssaved" id="aiSaved" role="status"></span></div>
-      <div id="aiEd"></div>
-    </div>
-  </div>
-</div>
 <div class="ov" id="scrOv" hidden></div>
 <div class="tp" id="tp" hidden><div class="tps"><div class="tpt"></div></div><div class="tpbar"><button type="button" data-tp="x" class="ghost">✕ Close</button><label class="tpl">Speed<input type="range" data-tp="sp" min="10" max="140" step="5"></label><button type="button" data-tp="filmed" class="ghost" hidden>🎬 Filmed</button><button type="button" data-tp="play" class="pri">▶ Start</button></div></div>
 <div class="wrap" id="setView" hidden>
@@ -1194,7 +1180,7 @@ function render(){
   <div class="meter" aria-hidden="true"><i class="mb" style="width:${pc(c.bookedNow)}"></i><i class="mpd" style="width:${pc(c.bookedPend)}"></i><i class="mw" style="width:${pc(c.wx)}"></i></div>
   <div class="capleg"><span><i class="k1"></i>${c.nowOwed} to post</span>${c.pend?`<span><i class="k2"></i>${c.pendOwed} pending</span>`:''}<span><i class="k3"></i>${c.total} slots</span></div>
   <button type="button" class="capmore" id="capMore">Learn more ›</button>`;
-  renderNext(n);renderReq();renderErr();renderVid();renderTrash();renderScr();renderAi();
+  renderNext(n);renderReq();renderErr();renderVid();renderTrash();renderScr();
   const by=k=>all.filter(p=>sec(p)===k);
   const lists={way:by('way').sort((a,b)=>(b.sortMe?1:0)-(a.sortMe?1:0)||byRecent(a,b)),todo:by('todo').sort((a,b)=>left(a)-left(b)||byRecent(a,b)),
     posted:by('posted').sort(byRecent),push:by('push').sort(byRecent)};
@@ -1471,7 +1457,7 @@ let homeY=0,page='home';
 function showPage(v){
   if(page==='home'&&v!=='home')homeY=window.scrollY;
   scrNav(v);
-  page=v;$('#home').hidden=v!=='home';$('#nextView').hidden=v!=='next';$('#reqView').hidden=v!=='req';$('#errView').hidden=v!=='err';$('#vidView').hidden=v!=='vid';$('#priView').hidden=v!=='pri';$('#setView').hidden=v!=='set';if(v==='set'){renderSet();bkLoad()}$('#trashView').hidden=v!=='trash';$('#scrView').hidden=v!=='scr';if(v==='scr')renderScr();$('#aiView').hidden=v!=='ai';if(v==='ai')renderAi();$('.fabs').hidden=v!=='home';const sk=$('#sky');if(sk)sk.hidden=v!=='home';const sp=$('#skySpring');if(sp)sp.hidden=v!=='home';const su=$('#skySummer');if(su)su.hidden=v!=='home';const wi=$('#skyWinter');if(wi)wi.hidden=v!=='home';
+  page=v;$('#home').hidden=v!=='home';$('#nextView').hidden=v!=='next';$('#reqView').hidden=v!=='req';$('#errView').hidden=v!=='err';$('#vidView').hidden=v!=='vid';$('#priView').hidden=v!=='pri';$('#setView').hidden=v!=='set';if(v==='set'){renderSet();bkLoad()}$('#trashView').hidden=v!=='trash';$('#scrView').hidden=v!=='scr';if(v==='scr')renderScr();$('.fabs').hidden=v!=='home';const sk=$('#sky');if(sk)sk.hidden=v!=='home';const sp=$('#skySpring');if(sp)sp.hidden=v!=='home';const su=$('#skySummer');if(su)su.hidden=v!=='home';const wi=$('#skyWinter');if(wi)wi.hidden=v!=='home';
   window.scrollTo({top:v==='home'?homeY:0,behavior:'instant'});
 }
 const showNext=on=>showPage(on?'next':'home');
@@ -1902,7 +1888,7 @@ $('#imp').addEventListener('click',async e=>{if(e.target.id==='impOk'){IMP=null;
   else{const ex=P.get(f.exId);const ch=ex&&await mergeInto(ex,f.it);if(ch)IMP.updated++;else IMP.dup++;if(ex)IMP.res.push({id:ex.id,k:ch?'updated':'already'})}
   drawImp()});
 $('#addBtn').addEventListener('click',()=>openSheet('add'));
-const NAV=[['home','Home','Today’s posts and your samples'],['pri','High priority','Products to make more videos on'],['vid','My videos','Every product you’ve posted'],['scr','Scripts','Write your own scripts for each sample'],['ai','AI scripts','Rewrites that learn from your notes'],['trash','Trash','Restore or delete for good']];
+const NAV=[['home','Home','Today’s posts and your samples'],['pri','High priority','Products to make more videos on'],['vid','My videos','Every product you’ve posted'],['scr','Scripts','Write your own scripts for each sample'],['trash','Trash','Restore or delete for good']];
 function openNav(){
   const m=$('#menu'),cur=page==='next'||page==='req'?'home':page;
   $('#menuList').innerHTML=NAV.map(([k,t,s])=>`<button class="mitem${cur===k?' on':''}" data-nav="${k}"><b>${t}</b><span>${s}</span></button>`).join('')
@@ -2144,131 +2130,6 @@ function scrClean(){const p=scrPid&&P.get(scrPid);if(!p||!scrSid)return;const s=
 $('#scrBack').addEventListener('click',()=>showPage('home'));
 $('#scrX').addEventListener('click',scrExit);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scrPid&&page==='scr'&&$('#scrOv').hidden&&$('#tp').hidden)scrExit()});
-/* ---------- AI scripts: its own page, kept apart from the Scripts page ---------- */
-/* S.ai = { d: [drafts], les: [rules it learned or was taught], ed: [what the AI wrote vs what was kept] }
-   draft = {id, pid, src:{pid,sid,hook,body,end}, ask, hook, body, end, fb:[{t,good,at}], n, at, up, kept}
-   Every rewrite is sent the rules, the notes on this draft, scripts that were filmed or went viral, and edits made
-   to earlier AI scripts — that's how it gets better. It never goes near TikTok. */
-let aiLesOpen=false, aiId=null, aiBusy=false, aiPick=null, aiT=0;
-const AI=()=>{if(!S.ai||typeof S.ai!=='object')S.ai={};const a=S.ai;a.d=a.d||[];a.les=a.les||[];a.ed=a.ed||[];return a};
-const aiCur=()=>AI().d.find(d=>d.id===aiId)||null;
-function aiSave(now){clearTimeout(aiT);if(now)putS();else aiT=setTimeout(()=>putS(),800)}
-function aiPatch(id,patch,now){const a=AI();a.d=a.d.map(d=>d.id===id?{...d,...patch,up:Date.now()}:d);aiSave(now)}
-async function aiImg(p){try{if(!p||!p.imgId)return null;const r=await fetch('/_blob/'+encodeURIComponent(p.imgId));return r.ok?await r.blob():null}catch(e){return null}}
-
-function aiPrompt(p,src,d){
-  const a=AI(),flat=x=>scrTxt(x).replace(/\n+/g,' / ').slice(0,420);
-  const best=[...viralAll(),...filmedAll().filter(([,s])=>!s.viral)].filter(([,s])=>!src||s.id!==src.sid).slice(0,6);
-  const L=[`You help a TikTok Shop creator rewrite short scripts for product videos they film themselves.
-Write it like a real person talking to a friend on camera, not like an AI or an ad: casual, short lines, natural. Never use phrases like "game-changer", "elevate", "must-have", "look no further", "in today's video", "let's dive in", "trust me". Keep it honest: no medical claims, no promised results, no made-up prices or discounts. About 15-30 seconds out loud.`];
-  L.push(`PRODUCT: ${p.name||''}${p.variant?`\nVariant: ${p.variant}`:''}${p.shop?`\nShop: ${p.shop}`:''}${p.notes?`\nTheir notes about it: ${p.notes}`:''}
-A photo of the product is attached if there is one — use what you can see.`);
-  if(src)L.push(`START FROM THIS SCRIPT — they liked it. Keep what makes it work (the hook style, the rhythm, the ending), but change the wording so it's fresh and fits this product. Don't copy lines word for word.\nHook: ${src.hook||''}\nWhat to say: ${(src.body||'').replace(/\n+/g,' / ')}\nEnding: ${src.end||''}`);
-  if(a.les.length)L.push(`RULES THEY TAUGHT YOU — always follow these:\n${a.les.slice(0,30).map(r=>'• '+r.t).join('\n')}`);
-  if(best.length)L.push(`HOW THEY TALK — scripts they filmed${viralAll().length?' (the ones marked VIRAL did best)':''}. Match this voice, don't copy:\n${best.map(([,s])=>'• '+(s.viral?'VIRAL: ':'')+flat(s)).join('\n')}`);
-  const eds=a.ed.slice(0,5);
-  if(eds.length)L.push(`HOW THEY FIXED YOUR EARLIER SCRIPTS — learn from the changes:\n${eds.map(e=>`• You wrote: ${e.ai}\n  They changed it to: ${e.final}`).join('\n')}`);
-  if(d&&d.fb&&d.fb.length)L.push(`YOUR LAST VERSION OF THIS SCRIPT:\nHook: ${d.hook}\nWhat to say: ${(d.body||'').replace(/\n+/g,' / ')}\nEnding: ${d.end}\n\nWHAT THEY SAID ABOUT IT (newest last — fix what they didn't like, keep what they liked):\n${d.fb.slice(-6).map(f=>`• ${f.good===true?'Liked: ':f.good===false?'Didn’t like: ':''}${f.t}`).join('\n')}`);
-  if(d&&d.ask)L.push(`THEY ASKED FOR: ${d.ask}`);
-  L.push(`Reply with JSON only: {"hook":"one hook, under 15 words","body":"what to say, 3-6 short lines separated by \\n","end":"one short natural ending that points to the orange cart / TikTok Shop","lesson":"${d&&d.fb&&d.fb.length?'one short rule to remember for every future script, based on what they said (under 20 words)':''}"}`);
-  return L.join('\n\n');
-}
-async function aiWrite(id){
-  const a=AI(),d=a.d.find(x=>x.id===id),p=d&&P.get(d.pid);if(!d||!p||aiBusy)return;
-  if(!SM){toast('The AI isn’t available right now');return}
-  aiBusy=true;renderAi();
-  try{
-    const im=await aiImg(p);let j=null;
-    for(let n=0;n<2&&!j;n++){try{j=await SM.json(aiPrompt(p,d.src,d),{images:im?[im]:[],temperature:.9})}catch(e){if(e&&e.code==='rate_limited'&&n===0){await wait(6000);continue}throw e}}
-    if(!j||!(j.body||j.hook||j.hooks))throw new Error('empty');
-    const hook=st0(j.hook||(Array.isArray(j.hooks)?j.hooks[0]:'')),les=st0(j.lesson);
-    if(les&&!a.les.some(r=>norm(r.t)===norm(les)))a.les=[{t:les,at:today(),auto:1},...a.les].slice(0,40);
-    aiPatch(id,{hook,body:st0(j.body),end:st0(j.end),orig:{hook,body:st0(j.body),end:st0(j.end)},n:(d.n||0)+1},true);
-    toast(d.n?'Rewritten with your notes ✨':'Here’s a first try — tell it what you think');
-  }catch(e){toast(e&&e.code==='rate_limited'?'Free AI limit reached for now — try again in a minute':'Couldn’t write it right now — try again')}
-  finally{aiBusy=false;renderAi()}
-}
-function aiNew(pid,src,ask){const a=AI(),d={id:uid(),pid,src:src?{pid:src.pid,sid:src.id,hook:src.hook||'',body:src.body||'',end:src.end||''}:null,ask:st0(ask),hook:'',body:'',end:'',fb:[],n:0,at:Date.now(),up:Date.now()};
-  a.d=[d,...a.d].slice(0,60);aiSave(true);aiId=d.id;renderAi();window.scrollTo({top:0,behavior:'instant'});aiWrite(d.id)}
-
-/* ---------- the page ---------- */
-function aiList(){
-  const a=AI(),L=a.d.filter(d=>P.get(d.pid));
-  const rules=`<details class="ailes"${a.les.length&&!aiLesOpen?'':' open'}><summary><b>What it’s learned</b><span class="sm mut">${a.les.length?pl(a.les.length,'rule'):'nothing yet'}</span></summary>
-    ${a.les.map((r,i)=>`<div class="airule"><span>${esc(r.t)}</span><button type="button" class="cbtn" data-ai="delrule" data-i="${i}" aria-label="Delete this rule">✕</button></div>`).join('')||'<p class="sm mut" style="margin:6px 0 10px">Every time you tell it what you liked or didn’t, it writes a rule here. You can also teach it one yourself.</p>'}
-    <form class="airadd" data-ai="addrule"><input id="aiRule" placeholder="Teach it a rule, e.g. never say “obsessed”" autocomplete="off"><button type="submit" class="cbtn">Add</button></form></details>`;
-  const rows=L.length?L.map(d=>{const p=P.get(d.pid);return `<button type="button" class="srow" data-ai="open" data-id="${esc(d.id)}">${scrThumb(p)}<span class="si"><b>${esc(d.hook||'Writing…')}</b><span class="sm mut">${esc(p.name)}${d.kept?' · moved to your scripts':''}</span></span><span class="scnt${d.kept?' has':''}">${d.kept?'Kept':((d.n||0)===1?'1 try':(d.n||0)+' tries')}</span></button>`}).join('')
-    :`<p class="sm mut sblank">No AI scripts yet. Tap <b>✨ New AI script</b> and pick a script you like. It rewrites it, you tell it what you think, and it learns.</p>`;
-  return `<button type="button" class="pri wide aigo" data-ai="new">✨ New AI script</button>${rules}<h2 class="slab">AI scripts</h2>${rows}`;
-}
-function aiEditor(){
-  const d=aiCur(),p=d&&P.get(d.pid);if(!p)return '';
-  const ta=(k,l,rows)=>`<label class="sf"><span>${l}</span><textarea data-ak="${k}" rows="${rows}" ${aiBusy?'disabled':''}>${esc(d[k]||'')}</textarea></label>`;
-  const fb=d.fb.length?`<div class="aifb">${d.fb.slice(-4).map(f=>`<p class="sm"><b>${f.good===true?'👍':f.good===false?'👎':'💬'}</b> ${esc(f.t)}</p>`).join('')}</div>`:'';
-  return `<div class="shead">${scrThumb(p)}<div><b>${esc(p.name)}</b><span class="sm mut">${d.src?`Rewrite of: “${esc((d.src.hook||'').slice(0,70))}”`:'New script'}${d.n?` · try ${d.n}`:''}</span></div></div>
-    ${aiBusy?`<div class="sbusy">✨ Writing…</div>`:''}
-    <div class="spaper">${ta('hook','Hook',2)}${ta('body','What to say',6)}${ta('end','Ending',2)}</div>
-    <p class="sm mut" style="margin:-4px 4px 14px">Change anything you want right here. What you change teaches it too.</p>
-    <div class="spaper aitalk"><label class="sf"><span>What did you like or not like?</span><textarea id="aiNote" rows="2" placeholder="e.g. love the hook, but the middle sounds too salesy"></textarea></label>
-      <div class="chips" style="margin:2px 0 10px"><button type="button" class="chip" data-ai="good" data-v="1">👍 Liked it</button><button type="button" class="chip" data-ai="good" data-v="0">👎 Not it</button></div>
-      ${fb}</div>
-    <div class="sbtns"><button type="button" class="pri" data-ai="redo" ${aiBusy?'disabled':''}>✨ Rewrite with my notes</button><button type="button" class="ghost" data-ai="keep" ${aiBusy||!scrHas(d)?'disabled':''}>${d.kept?'Moved ✓ Move again':'Move to my scripts'}</button></div>
-    <div class="sbtns sb2"><button type="button" class="ghost" data-ai="tp" ${scrHas(d)?'':'disabled'}>▶ Read it</button><span class="grow"></span><button type="button" class="chip sdel" data-ai="del">Delete</button></div>`;
-}
-function renderAi(){
-  const v=$('#aiView');if(!v||v.hidden)return;
-  const w=!!(aiId&&aiCur()&&P.get(aiCur().pid));if(!w)aiId=null;
-  $('#aiL').hidden=w;$('#aiW').hidden=!w;v.classList.toggle('writing',w);
-  if(!w){if(!(document.activeElement&&document.activeElement.id==='aiRule'))$('#aiList').innerHTML=aiList();return}
-  const ed=$('#aiEd'),f=document.activeElement,typing=f&&ed.contains(f)&&(f.dataset.ak||f.id==='aiNote');
-  if(typing&&ed.dataset.for===aiId&&!aiBusy){const tmp=document.createElement('div');tmp.innerHTML=aiEditor();for(const sel of ['.aifb','.sbtns:not(.sb2)','.sb2']){const x=ed.querySelector(sel),y=tmp.querySelector(sel);if(x&&y)x.replaceWith(y);else if(y&&sel==='.aifb')ed.querySelector('.aitalk').appendChild(y)}}
-  else{const note=$('#aiNote')&&ed.dataset.for===aiId?$('#aiNote').value:'';ed.innerHTML=aiEditor();if(note)$('#aiNote').value=note;ed.querySelectorAll('textarea').forEach(grow)}
-  ed.dataset.for=aiId;
-}
-/* pick what to start from */
-function aiStart(pre){
-  const L=[...viralAll(),...filmedAll().filter(([,s])=>!s.viral),...toFilmAll(),...allScr(s=>scrHas(s)&&!s.done&&!isFilmed(s))];
-  const o=$('#scrOv');aiPick=pre||null;
-  const step1=()=>`<div class="sheet" role="dialog" aria-label="New AI script"><h2>New AI script</h2><p class="sm mut" style="margin-top:-8px">Pick a script you like. The AI rewrites it in your voice.</p>
-    <div class="rlist">${L.length?L.map(([p,s])=>`<button type="button" class="srow" data-ai="src" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">${scrThumb(p)}<span class="si"><b>${scrFirst(s)}</b><span class="sm mut">${esc(p.name)} · ${scrStatus(s)[0]}</span></span></button>`).join(''):'<p class="sm mut">You don’t have any scripts yet — write one on the Scripts page first, or start from nothing below.</p>'}</div>
-    <div class="row" style="margin-top:12px"><button type="button" class="ghost" data-ai="nosrc">Start from nothing</button><button type="button" class="ghost" data-ai="ix">Cancel</button></div></div>`;
-  const step2=()=>{const src=aiPick&&aiPick.s,rows=q=>samplesFor(q,'all').slice(0,40).map(x=>`<button type="button" class="srow" data-ai="for" data-pid="${esc(x.id)}">${scrThumb(x)}<span class="si"><b>${esc(x.name)}</b><span class="sm mut">${esc(x.variant||'')}</span></span></button>`).join('')||'<p class="sm mut">No samples match.</p>';
-    return `<div class="sheet" role="dialog" aria-label="Which product?"><h2>Which product is it for?</h2>
-    ${src?`<button type="button" class="pri wide" data-ai="for" data-pid="${esc(aiPick.pid)}">Same product</button>`:''}
-    <label class="f" style="margin-top:14px"><span>Anything to change? (optional)</span><input id="aiAsk" placeholder="e.g. make it shorter, funnier, start with a question" autocomplete="off"></label>
-    <label class="f"><span>${src?'Or a different product':'Pick the product'}</span><input type="search" id="aiq" placeholder="Search your samples…" autocomplete="off"></label>
-    <div id="airl" class="rlist">${rows('')}</div><div class="row" style="margin-top:12px"><button type="button" class="ghost" data-ai="ix">Cancel</button></div></div>`};
-  o.innerHTML=pre?step2():step1();o.hidden=false;
-  o.dataset.ai=1;
-  const wire=()=>{const q=$('#aiq');if(q)q.addEventListener('input',e=>{const src=aiPick&&aiPick.s;$('#airl').innerHTML=samplesFor(e.target.value,'all').slice(0,40).map(x=>`<button type="button" class="srow" data-ai="for" data-pid="${esc(x.id)}">${scrThumb(x)}<span class="si"><b>${esc(x.name)}</b><span class="sm mut">${esc(x.variant||'')}</span></span></button>`).join('')||'<p class="sm mut">No samples match.</p>'})};
-  o._step2=()=>{o.innerHTML=step2();wire()};wire();
-}
-document.addEventListener('input',e=>{const t=e.target,d=aiCur();if(t.dataset&&t.dataset.ak&&d){grow(t);aiPatch(d.id,{[t.dataset.ak]:t.value});$('#aiSaved').textContent='Saving…';clearTimeout(scrT2);scrT2=setTimeout(()=>{const x=$('#aiSaved');if(x)x.textContent='Saved ✓'},1000)}});
-document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('ailes'))aiLesOpen=e.target.open},true);
-document.addEventListener('submit',e=>{const f=e.target.closest('[data-ai=addrule]');if(!f)return;e.preventDefault();const t=st0($('#aiRule').value);if(!t)return;const a=AI();if(a.les.some(r=>norm(r.t)===norm(t))){toast('It already knows that one');return}a.les=[{t,at:today()},...a.les].slice(0,40);putS();$('#aiRule').value='';toast('Rule added — it’ll follow it from now on');renderAi()});
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-ai]');if(!b||b.tagName==='FORM')return;const k=b.dataset.ai,a=AI(),d=aiCur(),o=$('#scrOv');
-  if(k==='new')aiStart();
-  else if(k==='ix')o.hidden=true;
-  else if(k==='src'){const p=P.get(b.dataset.pid),s=p&&scrs(p).find(x=>x.id===b.dataset.sid);if(s){aiPick={pid:p.id,s:{...s,pid:p.id}};o._step2()}}
-  else if(k==='nosrc'){aiPick=null;o._step2()}
-  else if(k==='for'){const ask=$('#aiAsk')?$('#aiAsk').value:'';o.hidden=true;aiNew(b.dataset.pid,aiPick&&aiPick.s,ask)}
-  else if(k==='open'){aiId=b.dataset.id;renderAi();window.scrollTo({top:0,behavior:'instant'})}
-  else if(k==='delrule'){a.les=a.les.filter((_,i)=>i!==+b.dataset.i);putS();renderAi()}
-  else if(!d)return;
-  else if(k==='good'||k==='redo'){const n=$('#aiNote'),t=st0(n&&n.value),good=k==='good'?b.dataset.v==='1':null;
-    if(k==='good'&&!t){d.fb.push({t:good?'Liked this version':'Didn’t like this version',good,at:Date.now()})}
-    else if(t)d.fb.push({t,good,at:Date.now()});
-    if(n)n.value='';aiPatch(d.id,{fb:d.fb},true);
-    if(k==='redo'||t)aiWrite(d.id);else{toast(good?'Noted 👍':'Noted 👎 — add why, then tap Rewrite');renderAi()}}
-  else if(k==='keep'){const p=P.get(d.pid);if(!p)return;const sid=newScr(d.pid,{hook:d.hook,body:d.body,end:d.end,id:'ai'});
-    if(d.orig&&scrTxt(d.orig)!==scrTxt(d)){a.ed=[{ai:scrTxt(d.orig).replace(/\n+/g,' / ').slice(0,300),final:scrTxt(d).replace(/\n+/g,' / ').slice(0,300)},...a.ed].slice(0,10)}
-    aiPatch(d.id,{kept:1},true);toast('Moved to your scripts as a draft ✓');renderAi()}
-  else if(k==='tp')teleprompt({hook:d.hook,body:d.body,end:d.end});
-  else if(k==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to delete';return}const prev=[...a.d];a.d=a.d.filter(x=>x.id!==d.id);aiId=null;putS();toast('AI script deleted',()=>{AI().d=prev;putS();renderAi()});renderAi()}
-});
-$('#aiBack').addEventListener('click',()=>showPage('home'));
-$('#aiX').addEventListener('click',()=>{aiId=null;renderAi();window.scrollTo({top:0,behavior:'instant'})});
 
 }
 </script>

@@ -45,7 +45,7 @@
     side = document.createElement('nav'); side.id = 'stSide'; side.setAttribute('aria-label', 'Pages');
     side.innerHTML = `<div class="logo">${svg('spark')}Sample tracker</div>`
       + MAIN.map(([p, t, k]) => `<button data-p="${p}">${svg(k)}${t}</button>`).join('')
-      + `<div class="h">TOOLS</div><button data-p="scr">${svg('pen')}Scripts</button><button data-p="ai">${svg('wand')}AI scripts</button>`
+      + `<div class="h">TOOLS</div><button data-p="scr">${svg('pen')}Scripts</button>`
       + `<button disabled>${svg('chart')}Stats<span class="soon">SOON</span></button>`
       + `<div class="grow"></div><button data-p="set">${svg('gear')}Settings</button>`;
     side.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { side.dataset.last = ''; go(b.dataset.p); } });
